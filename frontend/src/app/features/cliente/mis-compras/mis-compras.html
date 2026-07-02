@@ -1,0 +1,75 @@
+<section class="client-page-heading">
+  <div>
+    <span>HISTORIAL CLIENTE</span>
+    <h1>Mis compras.</h1>
+    <p>Consulta tus ventas online, el estado de pago y los comprobantes disponibles.</p>
+  </div>
+  <a routerLink="/catalogo">Nueva compra <i class="pi pi-arrow-right"></i></a>
+</section>
+
+<section class="purchases-shell">
+  @if(!clienteId){
+    <div class="purchase-state warning">
+      <span><i class="pi pi-user"></i></span>
+      <h2>No encontramos un cliente asociado</h2>
+      <p>Inicia sesion con un usuario cliente demo para consultar su historial de compras.</p>
+      <a routerLink="/catalogo">Volver al catalogo</a>
+    </div>
+  } @else if(loading()){
+    <div class="purchase-list">
+      @for(item of [1,2,3];track item){
+        <div class="purchase-skeleton"><span></span><span></span><span></span></div>
+      }
+    </div>
+  } @else if(error()){
+    <div class="purchase-state error">
+      <span><i class="pi pi-wifi"></i></span>
+      <h2>Tus compras estan temporalmente fuera de linea</h2>
+      <p>{{error()}}</p>
+      <button type="button" (click)="cargar()"><i class="pi pi-refresh"></i> Reintentar</button>
+    </div>
+  } @else if(!ventas().length){
+    <div class="purchase-state">
+      <span><i class="pi pi-receipt"></i></span>
+      <h2>Aun no tienes compras registradas</h2>
+      <p>Cuando confirmes tu primera venta online, aparecera aqui con su estado.</p>
+      <a routerLink="/catalogo">Explorar catalogo</a>
+    </div>
+  } @else {
+    <div class="purchase-list">
+      @for(venta of ventas();track venta.id){
+        <article class="purchase-card">
+          <div class="purchase-icon"><i class="pi pi-shopping-bag"></i></div>
+          <div class="purchase-main">
+            <div>
+              <small>VENTA #{{venta.id}}</small>
+              <h2>{{venta.fecha ? (venta.fecha | date:'dd MMM yyyy, HH:mm') : 'Compra online LibWill'}}</h2>
+            </div>
+            <div class="purchase-badges">
+              <span [class]="'status '+claseEstado(venta.estado)">{{venta.estado || 'PENDIENTE'}}</span>
+              <span [class]="'status payment '+claseEstado(venta.estadoPago)"><i class="pi pi-wallet"></i>{{venta.estadoPago || 'PAGO PENDIENTE'}}</span>
+              @if(venta.tipoComprobante){
+                <span class="status receipt"><i class="pi pi-file"></i>{{venta.tipoComprobante}}</span>
+              }
+            </div>
+          </div>
+          <div class="purchase-total">
+            <small>TOTAL</small>
+            <strong>{{venta.total !== undefined ? (venta.total | currency:'PEN':'symbol':'1.2-2') : 'Por consultar'}}</strong>
+          </div>
+          <div class="purchase-actions">
+            @if(requiereVoucher(venta)){
+              <a class="voucher-action" [routerLink]="['/cliente/voucher',venta.id]"><i class="pi pi-upload"></i> Subir voucher</a>
+            }
+            @if(tieneComprobante(venta)){
+              <a routerLink="/cliente/comprobantes" [queryParams]="{ventaId:venta.id}">Ver comprobante <i class="pi pi-arrow-right"></i></a>
+            }
+            @if(!requiereVoucher(venta) && !tieneComprobante(venta)){
+              <span><i class="pi pi-eye"></i> Pago en revision</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

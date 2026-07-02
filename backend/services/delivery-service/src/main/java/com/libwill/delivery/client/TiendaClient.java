@@ -1,0 +1,2 @@
+package com.libwill.delivery.client; import com.libwill.delivery.config.FeignRelayConfig; import com.libwill.delivery.dto.TiendaDeliveryResponse; import org.springframework.cloud.openfeign.FeignClient; import org.springframework.web.bind.annotation.*;
+@FeignClient(name="tienda-service",contextId="deliveryTiendaClient",configuration=FeignRelayConfig.class) public interface TiendaClient {@GetMapping("/api/tiendas/{tiendaId}") TiendaDeliveryResponse obtener(@PathVariable("tiendaId")Long tiendaId);}

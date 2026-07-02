@@ -1,0 +1,389 @@
+:host {
+  display: block;
+  color: #10233b;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(35, 200, 139, 0.12), transparent 26%),
+    radial-gradient(circle at 86% 2%, rgba(201, 160, 74, 0.12), transparent 22%),
+    linear-gradient(135deg, #fbf8f1, #ffffff 46%, #f1f7f4);
+}
+
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(22, 58, 97, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 58, 97, 0.026) 1px, transparent 1px);
+  background-size: 34px 34px;
+  pointer-events: none;
+}
+
+.client-page-heading {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 330px;
+  padding: 5.6rem max(1.4rem, calc((100vw - 1120px) / 2)) 3.7rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.client-page-heading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    linear-gradient(90deg, rgba(251, 248, 241, 0.99) 0%, rgba(251, 248, 241, 0.94) 28%, rgba(251, 248, 241, 0.58) 54%, rgba(251, 248, 241, 0.10) 78%),
+    url('/assets/img/fondo.png') right center / min(68vw, 880px) auto no-repeat;
+}
+
+.client-page-heading::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 100px;
+  z-index: -2;
+  background: linear-gradient(180deg, transparent, #fbf8f1);
+}
+
+.client-page-heading > div > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(201, 160, 74, 0.34);
+  border-radius: 0.65rem;
+  color: #735719;
+  background: rgba(255, 248, 228, 0.84);
+  box-shadow: 0 10px 24px rgba(201, 160, 74, 0.10);
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.client-page-heading > div > span::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #c9a04a;
+}
+
+.client-page-heading h1 {
+  margin: 1rem 0 0.8rem;
+  color: #10233b;
+  font-size: clamp(3.3rem, 5vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+}
+
+.client-page-heading p {
+  max-width: 620px;
+  color: #687688;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.client-page-heading > a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1rem;
+  border-radius: 0.7rem;
+  background: linear-gradient(135deg, #148d67, #27b8c8);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 900;
+  box-shadow: 0 14px 30px rgba(35, 200, 139, 0.20);
+}
+
+.purchases-shell {
+  max-width: 1120px;
+  min-height: 55vh;
+  margin: auto;
+  padding: 3rem 1.4rem 7rem;
+}
+
+.purchase-list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.purchase-card,
+.purchase-state,
+.purchase-skeleton {
+  border: 1px solid rgba(16, 35, 59, 0.10);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 16px 42px rgba(25, 39, 56, 0.09);
+  backdrop-filter: blur(14px);
+}
+
+.purchase-card {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 130px 180px;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.2rem;
+  border-radius: 1rem;
+}
+
+.purchase-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(35, 200, 139, 0.24);
+  border-radius: 0.75rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+}
+
+.purchase-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.purchase-main small,
+.purchase-total small {
+  color: #687688;
+  font-size: 0.52rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.purchase-main h2 {
+  overflow: hidden;
+  margin: 0.2rem 0;
+  color: #10233b;
+  font-size: 0.84rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.purchase-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.status {
+  padding: 0.36rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(201, 160, 74, 0.14);
+  color: #8a6113;
+  font-size: 0.51rem;
+  font-weight: 900;
+}
+
+.status.aprobada,
+.status.completada,
+.status.pagado,
+.status.aprobado {
+  background: rgba(35, 200, 139, 0.12);
+  color: #148d67;
+}
+
+.status.rechazada,
+.status.cancelada,
+.status.rechazado {
+  background: #ffeaed;
+  color: #b43b50;
+}
+
+.status.payment {
+  background: rgba(39, 184, 200, 0.10);
+  color: #236b77;
+}
+
+.status.receipt {
+  background: #eef2fb;
+  color: #50638b;
+}
+
+.status i {
+  margin-right: 0.3rem;
+}
+
+.purchase-total {
+  display: flex;
+  flex-direction: column;
+}
+
+.purchase-total strong {
+  margin-top: 0.25rem;
+  color: #10233b;
+  font-size: 0.82rem;
+}
+
+.purchase-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 0.45rem;
+  text-align: right;
+}
+
+.purchase-actions a {
+  color: #148d67;
+  font-size: 0.62rem;
+  font-weight: 900;
+}
+
+.purchase-actions a.voucher-action {
+  padding: 0.55rem 0.68rem;
+  border-radius: 0.55rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+}
+
+.purchase-actions > span {
+  color: #8b96a3;
+  font-size: 0.58rem;
+}
+
+.purchase-actions i {
+  margin-right: 0.3rem;
+}
+
+.purchase-state {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 5rem 1rem;
+  border-radius: 1rem;
+}
+
+.purchase-state > span {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 1px solid rgba(35, 200, 139, 0.24);
+  border-radius: 0.9rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+  font-size: 1.4rem;
+}
+
+.purchase-state h2 {
+  margin: 1rem 0 0.3rem;
+  color: #10233b;
+}
+
+.purchase-state p {
+  max-width: 550px;
+  color: #687688;
+  font-size: 0.74rem;
+  line-height: 1.65;
+}
+
+.purchase-state a,
+.purchase-state button {
+  margin-top: 1rem;
+  padding: 0.78rem 1rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: linear-gradient(135deg, #148d67, #27b8c8);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 900;
+}
+
+.purchase-state.warning > span {
+  border-color: rgba(201, 160, 74, 0.34);
+  background: rgba(255, 248, 228, 0.84);
+  color: #735719;
+}
+
+.purchase-skeleton {
+  display: grid;
+  grid-template-columns: 1fr 180px 120px;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+}
+
+.purchase-skeleton span {
+  height: 16px;
+  border-radius: 7px;
+  background: rgba(16, 35, 59, 0.08);
+  animation: pulse 1.4s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 800px) {
+  .purchase-card {
+    grid-template-columns: 48px minmax(0, 1fr) 110px;
+  }
+
+  .purchase-actions {
+    grid-column: 2/-1;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .client-page-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .client-page-heading {
+    padding: 4rem 1rem 12rem;
+  }
+
+  .client-page-heading::before {
+    background:
+      linear-gradient(180deg, rgba(251, 248, 241, 0.99) 0%, rgba(251, 248, 241, 0.90) 52%, rgba(251, 248, 241, 0.10) 100%),
+      url('/assets/img/fondo.png') center bottom / 620px auto no-repeat;
+  }
+
+  .purchases-shell {
+    padding: 3rem 1rem 5rem;
+  }
+
+  .purchase-card {
+    grid-template-columns: 42px minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .purchase-total {
+    grid-column: 2;
+  }
+
+  .purchase-actions {
+    width: 100%;
+  }
+
+  .purchase-actions a,
+  .purchase-actions a.voucher-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    text-align: center;
+  }
+
+  .purchase-state {
+    padding: 4rem 1rem;
+  }
+
+  .purchase-skeleton {
+    grid-template-columns: 1fr;
+  }
+}

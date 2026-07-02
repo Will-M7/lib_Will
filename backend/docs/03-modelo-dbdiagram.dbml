@@ -1,0 +1,223 @@
+// Modelo objetivo inicial de LibWill / BookFlow.
+// Las Ref incluidas dentro de cada dominio representan FKs locales.
+// Las referencias entre dominios son LOGICAS y no deben implementarse como FKs
+// entre bases de datos de microservicios distintos.
+
+Table auth_roles {
+  id bigint [pk, increment]
+  nombre varchar(60) [not null, unique]
+}
+
+Table auth_usuarios {
+  id bigint [pk, increment]
+  username varchar(80) [not null, unique]
+  email varchar(160) [not null, unique]
+  password_hash varchar(255) [not null]
+  enabled boolean [not null, default: true]
+  nombres varchar(120)
+  apellidos varchar(120)
+  cliente_id bigint [note: 'Referencia logica opcional a auth_clientes.id']
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table auth_usuarios_roles {
+  usuario_id bigint [not null]
+  rol_id bigint [not null]
+
+  indexes {
+    (usuario_id, rol_id) [pk]
+  }
+}
+
+Table auth_clientes {
+  id bigint [pk, increment, note: 'Debe permitir conservar IDs migrados desde db_cliente']
+  tipo_documento varchar(30) [not null]
+  numero_documento varchar(30)
+  nombres varchar(150)
+  apellidos varchar(150)
+  razon_social varchar(200)
+  nombre_comercial varchar(200)
+  direccion varchar(300)
+  correo varchar(180)
+  telefono varchar(30)
+  activo boolean [not null, default: true]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+
+  indexes {
+    (tipo_documento, numero_documento) [unique]
+  }
+}
+
+Ref: auth_usuarios_roles.usuario_id > auth_usuarios.id
+Ref: auth_usuarios_roles.rol_id > auth_roles.id
+
+Table tiendas {
+  id bigint [pk, increment]
+  codigo varchar(40) [not null, unique]
+  nombre varchar(150) [not null]
+  direccion varchar(300)
+  latitud decimal(10,7)
+  longitud decimal(10,7)
+  zona_horaria varchar(60) [not null]
+  estado varchar(30) [not null]
+  estado_sincronizacion varchar(30) [not null]
+  ultima_sincronizacion datetime
+  habilitada_venta_online boolean [not null, default: false]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table tienda_terminales {
+  id bigint [pk, increment]
+  tienda_id bigint [not null]
+  codigo varchar(60) [not null]
+  nombre varchar(120)
+  activa boolean [not null, default: true]
+  ultima_sincronizacion datetime
+
+  indexes {
+    (tienda_id, codigo) [unique]
+  }
+}
+
+Ref: tienda_terminales.tienda_id > tiendas.id
+
+Table catalogo_categorias {
+  id bigint [pk, increment]
+  nombre varchar(120) [not null]
+  descripcion varchar(500)
+  activo boolean [not null, default: true]
+}
+
+Table catalogo_productos {
+  id bigint [pk, increment]
+  sku varchar(60) [not null, unique]
+  nombre varchar(180) [not null]
+  descripcion varchar(1000)
+  codigo_barras varchar(60) [unique]
+  presentacion varchar(100)
+  tipo_producto varchar(40) [not null]
+  categoria_id bigint [not null]
+  precio_minorista decimal(12,2) [not null]
+  precio_mayorista decimal(12,2)
+  precio_costo decimal(12,2) [not null]
+  precio_sin_igv decimal(12,2)
+  precio_mayorista_sin_igv decimal(12,2)
+  unidad_medida_sunat varchar(10) [not null]
+  tipo_afectacion_igv varchar(10) [not null]
+  isbn varchar(30)
+  autor varchar(150)
+  editorial varchar(150)
+  imagen_url varchar(500)
+  visible_web boolean [not null, default: false]
+  activo boolean [not null, default: true]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+  created_by varchar(100) [not null]
+  updated_by varchar(100) [not null]
+}
+
+Ref: catalogo_productos.categoria_id > catalogo_categorias.id
+
+Table inventario_stock_productos {
+  id bigint [pk, increment]
+  producto_id bigint [not null, note: 'Referencia logica a Catalogo']
+  tienda_id bigint [not null, note: 'Referencia logica a Tiendas']
+  cantidad_disponible int [not null, default: 0]
+  cantidad_reservada int [not null, default: 0]
+  stock_minimo int [not null, default: 0]
+  activo boolean [not null, default: true]
+  version bigint [not null, default: 0]
+  created_at datetime [not null]
+  updated_at datetime [not null]
+
+  indexes {
+    (producto_id, tienda_id) [unique]
+  }
+}
+
+Table inventario_movimientos {
+  id bigint [pk, increment]
+  producto_id bigint [not null, note: 'Referencia logica a Catalogo']
+  tienda_id bigint [not null, note: 'Referencia logica a Tiendas']
+  tipo_movimiento varchar(40) [not null]
+  cantidad int [not null]
+  stock_anterior int [not null]
+  stock_nuevo int [not null]
+  referencia_tipo varchar(40)
+  referencia_id varchar(80)
+  operacion_id uuid [not null]
+  motivo varchar(300)
+  fecha_movimiento datetime [not null]
+
+  indexes {
+    operacion_id [unique]
+  }
+}
+
+Table inventario_reservas {
+  id bigint [pk, increment]
+  producto_id bigint [not null, note: 'Referencia logica a Catalogo']
+  tienda_id bigint [not null, note: 'Referencia logica a Tiendas']
+  cantidad int [not null]
+  referencia_id varchar(80) [not null]
+  operacion_id uuid [not null]
+  estado varchar(30) [not null]
+  expira_en datetime
+  created_at datetime [not null]
+
+  indexes {
+    operacion_id [unique]
+  }
+}
+
+Table ventas {
+  id bigint [pk, increment]
+  operacion_id uuid [not null, unique]
+  cliente_id bigint [note: 'Referencia logica a Auth; puede ser nulo para consumidor final']
+  tienda_id bigint [not null, note: 'Referencia logica a Tiendas']
+  terminal_id bigint [note: 'Referencia logica opcional a Tiendas']
+  fecha_venta datetime [not null]
+  subtotal decimal(12,2) [not null]
+  impuesto decimal(12,2) [not null]
+  total decimal(12,2) [not null]
+  metodo_pago varchar(30) [not null]
+  estado varchar(40) [not null]
+  observacion varchar(400)
+  created_at datetime [not null]
+  updated_at datetime [not null]
+}
+
+Table venta_items {
+  id bigint [pk, increment]
+  venta_id bigint [not null]
+  producto_id bigint [not null, note: 'Referencia logica a Catalogo']
+  sku_snapshot varchar(60)
+  nombre_producto_snapshot varchar(180) [not null]
+  cantidad int [not null]
+  precio_unitario decimal(12,2) [not null]
+  subtotal decimal(12,2) [not null]
+}
+
+Ref: venta_items.venta_id > ventas.id
+
+Table facturacion_comprobantes {
+  id bigint [pk, increment]
+  venta_id bigint [not null, note: 'Referencia logica a Ventas']
+  tienda_id bigint [not null, note: 'Referencia logica a Tiendas']
+  tipo_comprobante varchar(30) [not null]
+  serie varchar(10) [not null]
+  correlativo bigint [not null]
+  estado varchar(30) [not null]
+  importe_total decimal(12,2) [not null]
+  proveedor_externo_id varchar(100)
+  respuesta_externa text
+  emitido_at datetime
+  created_at datetime [not null]
+
+  indexes {
+    (serie, correlativo) [unique]
+  }
+}

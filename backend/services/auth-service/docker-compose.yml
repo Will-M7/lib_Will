@@ -1,0 +1,21 @@
+name: libwill-auth
+services:
+  auth-service:
+    build: .
+    container_name: auth-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      CONFIG_SERVER_URL: http://config-server:7071
+      DB_HOST: mysql-auth
+      DB_PORT: 3306
+      DB_NAME: db_auth
+      DB_USERNAME: libwill
+      DB_PASSWORD: libwill
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "8042:8042"
+    networks:
+      - ms-net
+networks:
+  ms-net:
+    external: true

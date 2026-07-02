@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: gateway
+  profiles:
+    active: test
+  config:
+    import: "optional:"
+  cloud:
+    config:
+      enabled: false
+

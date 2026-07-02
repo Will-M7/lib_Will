@@ -1,0 +1,217 @@
+<section class="voucher-page">
+  <section class="voucher-heading">
+    <div class="heading-copy">
+      <span>Pago con voucher</span>
+      <h1>Valida tu compra.</h1>
+      <p>Sube tu voucher para que el administrador revise el pago y tu pedido avance sin perder claridad.</p>
+    </div>
+
+    <div class="venta-chip">
+      <small>Venta asociada</small>
+      <strong>#{{ ventaId || 'No disponible' }}</strong>
+    </div>
+  </section>
+
+  <section class="voucher-shell">
+    @if (!ventaValida) {
+      <div class="voucher-state invalid">
+        <span><i class="pi pi-exclamation-triangle"></i></span>
+        <h2>La venta no es valida</h2>
+        <p>Abre esta pantalla desde una compra registrada para poder adjuntar su voucher.</p>
+        <a routerLink="/cliente/compras">Volver a mis compras</a>
+      </div>
+    } @else {
+      <div class="voucher-grid">
+        <form [formGroup]="form" (ngSubmit)="subir()" class="upload-card">
+          <header>
+            <span><i class="pi pi-cloud-upload"></i></span>
+            <div>
+              <small>Paso 1</small>
+              <h2>Adjunta tu comprobante de pago</h2>
+              <p>Aceptamos PNG, JPG o PDF con un maximo de 10 MB.</p>
+            </div>
+          </header>
+
+          <label
+            class="drop-zone"
+            [class.active]="dragActive()"
+            [class.has-file]="archivo()"
+            (dragover)="$event.preventDefault(); dragActive.set(true)"
+            (dragleave)="dragActive.set(false)"
+            (drop)="soltar($event)"
+          >
+            <input
+              type="file"
+              accept="image/png,image/jpeg,application/pdf"
+              (change)="seleccionar($event)"
+            />
+
+            @if (archivo(); as file) {
+              <span class="file-icon">
+                <i [class]="file.type === 'application/pdf' ? 'pi pi-file-pdf' : 'pi pi-image'"></i>
+              </span>
+              <div>
+                <strong>{{ file.name }}</strong>
+                <small>{{ (file.size / 1024 / 1024).toFixed(2) }} MB · Listo para enviar</small>
+              </div>
+              <button type="button" (click)="$event.preventDefault(); removerArchivo()">
+                <i class="pi pi-times"></i>
+              </button>
+            } @else {
+              <span class="upload-icon"><i class="pi pi-upload"></i></span>
+              <strong>Arrastra tu voucher aqui</strong>
+              <small>o haz clic para seleccionar un archivo</small>
+            }
+          </label>
+
+          <div class="optional-fields">
+            <label>
+              Metodo de pago
+              <div>
+                <i class="pi pi-wallet"></i>
+                <select formControlName="metodoPago">
+                  <option value="YAPE">Yape</option>
+                  <option value="TRANSFERENCIA">Transferencia</option>
+                  <option value="TARJETA">Tarjeta</option>
+                  <option value="EFECTIVO">Efectivo</option>
+                  <option value="OTRO">Otro</option>
+                </select>
+              </div>
+            </label>
+
+            <label>
+              Monto <span>Opcional</span>
+              <div>
+                <i class="pi pi-money-bill"></i>
+                <input formControlName="monto" type="number" min="0" step="0.01" placeholder="0.00" />
+              </div>
+            </label>
+
+            <label>
+              Numero de operacion <span>Opcional</span>
+              <div>
+                <i class="pi pi-hashtag"></i>
+                <input formControlName="numeroOperacion" placeholder="Ej. 98451267" />
+              </div>
+            </label>
+
+            <label>
+              Observacion <span>Opcional</span>
+              <div>
+                <i class="pi pi-comment"></i>
+                <textarea
+                  formControlName="observacion"
+                  rows="3"
+                  placeholder="Informacion adicional sobre el pago"
+                ></textarea>
+              </div>
+            </label>
+          </div>
+
+          @if (error()) {
+            <div class="voucher-error">
+              <i class="pi pi-exclamation-circle"></i>
+              <span>{{ error() }}</span>
+            </div>
+          }
+
+          @if (success()) {
+            <div class="voucher-success">
+              <i class="pi pi-check-circle"></i>
+              <span>
+                <strong>Voucher registrado correctamente.</strong>
+                Ya puedes consultar el estado de validacion.
+              </span>
+            </div>
+          }
+
+          <button class="upload-submit" type="submit" [disabled]="loading() || !archivo()">
+            @if (loading()) {
+              <i class="pi pi-spin pi-spinner"></i> Enviando voucher...
+            } @else {
+              Subir voucher <i class="pi pi-arrow-right"></i>
+            }
+          </button>
+
+          <p class="privacy-note">
+            <i class="pi pi-shield"></i> El archivo se enviara de forma segura al Gateway LibWill.
+          </p>
+        </form>
+
+        <aside class="payment-status-card">
+          <div class="status-top">
+            <span>Paso 2</span>
+            <button type="button" (click)="consultarEstado()" [disabled]="estadoLoading()">
+              <i [class]="estadoLoading() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"></i>
+            </button>
+          </div>
+
+          <h2>Estado del pago</h2>
+
+          <div [class]="'status-visual ' + claseEstado()">
+            <span>
+              <i
+                [class]="
+                  pago()?.estado === 'APROBADO'
+                    ? 'pi pi-check'
+                    : pago()?.estado === 'RECHAZADO'
+                      ? 'pi pi-times'
+                      : pago()?.estado === 'EN_REVISION'
+                        ? 'pi pi-eye'
+                        : 'pi pi-clock'
+                "
+              ></i>
+            </span>
+            <div>
+              <small>Estado actual</small>
+              <strong>{{ etiquetaEstado() }}</strong>
+            </div>
+          </div>
+
+          <p>{{ descripcionEstado() }}</p>
+
+          @if (pago()?.numeroOperacion) {
+            <div class="status-detail">
+              <span>Numero de operacion</span>
+              <strong>{{ pago()!.numeroOperacion }}</strong>
+            </div>
+          }
+
+          @if (pago()?.fechaRegistro) {
+            <div class="status-detail">
+              <span>Fecha de registro</span>
+              <strong>{{ pago()!.fechaRegistro }}</strong>
+            </div>
+          }
+
+          @if (pago()?.comprobanteId) {
+            <div class="status-detail">
+              <span>Comprobante</span>
+              <strong>#{{ pago()!.comprobanteId }}</strong>
+            </div>
+          }
+
+          <button
+            class="refresh-state"
+            type="button"
+            (click)="consultarEstado()"
+            [disabled]="estadoLoading()"
+          >
+            @if (estadoLoading()) {
+              Consultando...
+            } @else {
+              Ver estado de pago
+            }
+          </button>
+
+          <div class="voucher-links">
+            <a routerLink="/cliente/compras"><i class="pi pi-receipt"></i> Ver mis compras</a>
+            @if (pago()?.estado === 'APROBADO' || pago()?.comprobanteId) {
+              <a routerLink="/cliente/comprobantes"><i class="pi pi-file"></i> Ver comprobante</a>
+            }
+          </div>
+        </aside>
+      </div>
+    }
+  </section>
+</section>

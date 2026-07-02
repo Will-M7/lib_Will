@@ -1,0 +1,37 @@
+package com.libwill.delivery.service;
+
+import com.libwill.delivery.client.TiendaClient;
+import com.libwill.delivery.dto.*;
+import com.libwill.delivery.entity.*;
+import com.libwill.delivery.exception.*;
+import com.libwill.delivery.repository.*;
+import com.libwill.delivery.security.UsuarioAutenticado;
+import java.time.LocalDateTime;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service @RequiredArgsConstructor
+public class RepartidorEntregaService {
+ private static final Set<EstadoDelivery> ACTIVOS=EnumSet.of(EstadoDelivery.ASIGNADO,EstadoDelivery.REPARTIDOR_EN_TIENDA,EstadoDelivery.RECOGIDO,EstadoDelivery.EN_CAMINO);
+ private final SolicitudDeliveryRepository solicitudes; private final RepartidorRepository repartidores; private final TiendaClient tiendas;
+ private final AuditoriaService auditoria; private final VentaEntregaIntegrationService ventaIntegration;
+
+ @Transactional(readOnly=true) public List<SolicitudDisponibleResponse> disponibles(Authentication a){var r=repartidor(a);validarOperativo(r,true);return solicitudes.findByEstadoAndFechaExpiracionAfterOrderByFechaCreacionAsc(EstadoDelivery.BUSCANDO_REPARTIDOR,LocalDateTime.now()).stream().map(this::disponible).toList();}
+ @Transactional public EntregaRepartidorResponse aceptar(Long id,Authentication a){var u=UsuarioAutenticado.from(a);var r=repartidores.findByUsuarioIdForUpdate(u.usuarioId()).orElseThrow(()->new ResourceNotFoundException("Perfil de repartidor no encontrado"));validarOperativo(r,true);if(solicitudes.existsByRepartidorIdAndEstadoIn(r.getId(),ACTIVOS))throw new BusinessException("El repartidor ya tiene una entrega activa");var now=LocalDateTime.now();if(solicitudes.aceptarSiDisponible(id,r.getId(),now)!=1)throw new ConflictException("La solicitud ya fue aceptada o no esta disponible");r.setDisponible(false);repartidores.save(r);var d=solicitudes.findById(id).orElseThrow(()->new ResourceNotFoundException("Solicitud no encontrada"));auditoria.registrar("DELIVERY_ACEPTADO","SolicitudDelivery",id.toString(),u,"BUSCANDO_REPARTIDOR","ASIGNADO");return entrega(d);}
+ @Transactional(readOnly=true) public EntregaRepartidorResponse activa(Authentication a){var r=repartidor(a);return solicitudes.findFirstByRepartidorIdAndEstadoInOrderByFechaAsignacionDesc(r.getId(),ACTIVOS).map(this::entrega).orElse(null);}
+ @Transactional(readOnly=true) public List<EntregaRepartidorResponse> mias(Authentication a){var r=repartidor(a);return solicitudes.findByRepartidorIdOrderByFechaCreacionDesc(r.getId()).stream().map(this::entrega).toList();}
+ @Transactional public EntregaRepartidorResponse cambiarEstado(Long id,EstadoDelivery nuevo,String motivo,Authentication a){var u=UsuarioAutenticado.from(a);var r=repartidor(a);var d=solicitudes.findById(id).orElseThrow(()->new ResourceNotFoundException("Solicitud no encontrada"));if(!Objects.equals(d.getRepartidorId(),r.getId()))throw new AccessDeniedException("La entrega pertenece a otro repartidor");if(!transicionValida(d.getEstado(),nuevo))throw new BusinessException("Transicion de delivery no permitida: "+d.getEstado()+" -> "+nuevo);var anterior=d.getEstado();d.setEstado(nuevo);if(nuevo==EstadoDelivery.ENTREGADO){d.setFechaEntrega(LocalDateTime.now());r.setDisponible(true);}else if(nuevo==EstadoDelivery.FALLIDO){d.setMotivoCancelacion(motivo==null||motivo.isBlank()?"ENTREGA_FALLIDA":motivo.trim());r.setDisponible(true);}solicitudes.save(d);if(nuevo==EstadoDelivery.ENTREGADO||nuevo==EstadoDelivery.FALLIDO)repartidores.save(r);auditoria.registrar("DELIVERY_"+nombreEvento(nuevo),"SolicitudDelivery",id.toString(),u,anterior.name(),nuevo.name());if(nuevo==EstadoDelivery.ENTREGADO)ventaIntegration.marcarEntregada(d.getVentaId());return entrega(d);}
+ @Transactional public RepartidorResponse ubicacion(UbicacionRequest request,Authentication a){var r=repartidor(a);validarOperativo(r,false);r.setLatitudActual(request.latitud());r.setLongitudActual(request.longitud());r.setUltimaActualizacionUbicacion(LocalDateTime.now());return perfil(repartidores.save(r));}
+ @Transactional(readOnly=true) public SeguimientoDeliveryResponse seguimiento(Long ventaId,Authentication a){var u=UsuarioAutenticado.from(a);var d=solicitudes.findFirstByVentaIdOrderByFechaCreacionDesc(ventaId).orElseThrow(()->new ResourceNotFoundException("Delivery no encontrado"));if(!u.tieneRol("ROLE_ADMIN")&&!Objects.equals(u.clienteId(),d.getClienteId()))throw new AccessDeniedException("La venta pertenece a otro cliente");Repartidor r=d.getRepartidorId()==null?null:repartidores.findById(d.getRepartidorId()).orElse(null);var rp=r==null?null:new SeguimientoDeliveryResponse.RepartidorSeguimiento(r.getNombres(),r.getTipoVehiculo(),r.getPlaca());var mostrar=d.getEstado()==EstadoDelivery.RECOGIDO||d.getEstado()==EstadoDelivery.EN_CAMINO;var ub=mostrar&&r!=null&&r.getLatitudActual()!=null?new SeguimientoDeliveryResponse.UbicacionSeguimiento(r.getLatitudActual(),r.getLongitudActual(),r.getUltimaActualizacionUbicacion()):null;return new SeguimientoDeliveryResponse(d.getEstado(),d.getVentaId(),d.getId(),rp,ub,d.getMontoOfrecido(),d.getDistanciaKm(),d.getFechaExpiracion(),d.getFechaAsignacion(),d.getFechaEntrega());}
+ private boolean transicionValida(EstadoDelivery a,EstadoDelivery n){return switch(a){case ASIGNADO->n==EstadoDelivery.REPARTIDOR_EN_TIENDA||n==EstadoDelivery.FALLIDO;case REPARTIDOR_EN_TIENDA->n==EstadoDelivery.RECOGIDO||n==EstadoDelivery.FALLIDO;case RECOGIDO->n==EstadoDelivery.EN_CAMINO;case EN_CAMINO->n==EstadoDelivery.ENTREGADO||n==EstadoDelivery.FALLIDO;default->false;};}
+ private void validarOperativo(Repartidor r,boolean disponible){if(!Boolean.TRUE.equals(r.getActivo()))throw new BusinessException("Repartidor inactivo");if(disponible&&!Boolean.TRUE.equals(r.getDisponible()))throw new BusinessException("El repartidor no esta disponible");}
+ private Repartidor repartidor(Authentication a){var u=UsuarioAutenticado.from(a);return repartidores.findByUsuarioId(u.usuarioId()).orElseThrow(()->new ResourceNotFoundException("Perfil de repartidor no encontrado"));}
+ private SolicitudDisponibleResponse disponible(SolicitudDelivery d){String nombre=null;try{nombre=tiendas.obtener(d.getTiendaId()).nombre();}catch(RuntimeException ignored){}return new SolicitudDisponibleResponse(d.getId(),d.getVentaId(),d.getTiendaId(),nombre,d.getDireccionEntrega(),d.getReferenciaEntrega(),d.getDistanciaKm(),d.getPrecioSugerido(),d.getMontoOfrecido(),d.getFechaExpiracion());}
+ private EntregaRepartidorResponse entrega(SolicitudDelivery d){return new EntregaRepartidorResponse(d.getId(),d.getVentaId(),d.getTiendaId(),d.getEstado(),d.getDireccionEntrega(),d.getReferenciaEntrega(),d.getDistanciaKm(),d.getPrecioSugerido(),d.getMontoOfrecido(),d.getFechaExpiracion(),d.getFechaAsignacion(),d.getFechaEntrega());}
+ private RepartidorResponse perfil(Repartidor r){return new RepartidorResponse(r.getId(),r.getUsuarioId(),r.getNombres(),r.getApellidos(),r.getDocumento(),r.getTelefono(),r.getTipoVehiculo(),r.getPlaca(),r.getActivo(),r.getDisponible(),r.getLatitudActual(),r.getLongitudActual(),r.getUltimaActualizacionUbicacion(),r.getFechaAprobacion());}
+ private String nombreEvento(EstadoDelivery e){return switch(e){case REPARTIDOR_EN_TIENDA->"EN_TIENDA";default->e.name();};}
+}

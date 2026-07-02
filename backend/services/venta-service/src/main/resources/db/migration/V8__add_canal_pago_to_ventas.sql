@@ -1,0 +1,11 @@
+ALTER TABLE ventas
+    ADD COLUMN canal_venta VARCHAR(20) NOT NULL DEFAULT 'FISICA';
+
+ALTER TABLE ventas
+    ADD COLUMN estado_pago VARCHAR(20) NOT NULL DEFAULT 'PAGADO';
+
+ALTER TABLE ventas
+    ADD COLUMN fecha_pago DATETIME(6) NULL;
+
+ALTER TABLE ventas
+    ADD COLUMN fecha_expiracion_reserva DATETIME(6) NULL;

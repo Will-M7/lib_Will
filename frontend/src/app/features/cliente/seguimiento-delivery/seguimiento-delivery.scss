@@ -1,0 +1,366 @@
+:host {
+  display: block;
+  color: #10233b;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(35, 200, 139, 0.12), transparent 26%),
+    radial-gradient(circle at 86% 2%, rgba(201, 160, 74, 0.12), transparent 22%),
+    linear-gradient(135deg, #fbf8f1, #ffffff 46%, #f1f7f4);
+}
+
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(22, 58, 97, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 58, 97, 0.026) 1px, transparent 1px);
+  background-size: 34px 34px;
+  pointer-events: none;
+}
+
+.delivery-heading {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 340px;
+  padding: 5.6rem max(1.4rem, calc((100vw - 1120px) / 2)) 3.8rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.delivery-heading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    linear-gradient(90deg, rgba(251, 248, 241, 0.99) 0%, rgba(251, 248, 241, 0.94) 28%, rgba(251, 248, 241, 0.58) 54%, rgba(251, 248, 241, 0.10) 78%),
+    url('/assets/img/fondo.png') right center / min(68vw, 880px) auto no-repeat;
+}
+
+.delivery-heading::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 100px;
+  z-index: -2;
+  background: linear-gradient(180deg, transparent, #fbf8f1);
+}
+
+.delivery-heading > div > span,
+.delivery-card header small,
+.result-card > span {
+  color: #148d67;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.delivery-heading h1 {
+  margin: 1rem 0 0.8rem;
+  color: #10233b;
+  font-size: clamp(3.1rem, 5vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+}
+
+.delivery-heading p {
+  max-width: 620px;
+  color: #687688;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.tracking-search {
+  display: grid;
+  gap: 0.6rem;
+  width: min(320px, 100%);
+  padding: 1rem;
+  border: 1px solid rgba(16, 35, 59, 0.10);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 16px 42px rgba(25, 39, 56, 0.09);
+  backdrop-filter: blur(14px);
+}
+
+.tracking-search label,
+.request-card label {
+  display: grid;
+  gap: 0.35rem;
+  color: #687688;
+  font-size: 0.68rem;
+  font-weight: 850;
+}
+
+input {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(16, 35, 59, 0.13);
+  border-radius: 0.68rem;
+  outline: 0;
+  background: #fff;
+  color: #10233b;
+}
+
+input:focus {
+  border-color: rgba(35, 200, 139, 0.60);
+  box-shadow: 0 0 0 3px rgba(35, 200, 139, 0.12);
+}
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0.72rem;
+  background: linear-gradient(135deg, #148d67, #27b8c8);
+  color: #fff;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.delivery-shell {
+  max-width: 1120px;
+  min-height: 60vh;
+  margin: auto;
+  padding: 3rem 1.4rem 7rem;
+}
+
+.status-card {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.8rem;
+  padding: 0.78rem 0.9rem;
+  border-radius: 0.72rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.loading {
+  background: rgba(39, 184, 200, 0.08);
+  color: #536481;
+}
+
+.error-message {
+  background: #fff0f2;
+  color: #a83c4f;
+}
+
+.success-message {
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+}
+
+.delivery-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 1rem;
+}
+
+.delivery-card,
+.result-card {
+  border: 1px solid rgba(16, 35, 59, 0.10);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 16px 42px rgba(25, 39, 56, 0.09);
+  backdrop-filter: blur(14px);
+}
+
+.delivery-card {
+  padding: 1.2rem;
+}
+
+.delivery-card > header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(16, 35, 59, 0.09);
+}
+
+.delivery-card header > span {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border: 1px solid rgba(35, 200, 139, 0.24);
+  border-radius: 0.72rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+}
+
+.delivery-card h2 {
+  margin: 0.15rem 0;
+  color: #10233b;
+}
+
+.tracking-summary {
+  margin-bottom: 1rem;
+  padding: 1.1rem;
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(135deg, rgba(16, 35, 59, 0.94), rgba(20, 141, 103, 0.82)),
+    url('/assets/img/fondo.png') right bottom / 460px auto no-repeat;
+  color: #fff;
+}
+
+.state-pill {
+  display: inline-flex;
+  padding: 0.35rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #82ead0;
+  font-size: 0.58rem;
+  font-weight: 900;
+}
+
+.tracking-summary h3 {
+  margin: 0.8rem 0 0.3rem;
+  font-size: clamp(1.7rem, 4vw, 2.7rem);
+  letter-spacing: -0.05em;
+}
+
+.tracking-summary p {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.info-grid.compact {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.info-grid article {
+  padding: 0.9rem;
+  border: 1px solid rgba(16, 35, 59, 0.10);
+  border-radius: 0.78rem;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.info-grid span {
+  display: block;
+  color: #687688;
+  font-size: 0.62rem;
+  font-weight: 850;
+}
+
+.info-grid strong {
+  display: block;
+  margin-top: 0.3rem;
+  color: #10233b;
+  overflow-wrap: anywhere;
+}
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+  text-align: center;
+}
+
+.empty-state > span {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 1rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+  font-size: 1.6rem;
+}
+
+.empty-state p {
+  max-width: 420px;
+  color: #687688;
+}
+
+.request-card form {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.coords {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.delivery-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 0.7rem;
+}
+
+.delivery-actions .secondary {
+  border: 1px solid rgba(16, 35, 59, 0.13);
+  background: #fff;
+  color: #10233b;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.result-card {
+  padding: 1.2rem;
+}
+
+.result-card h2 {
+  margin: 0.4rem 0 1rem;
+  color: #10233b;
+}
+
+@media (max-width: 860px) {
+  .delivery-heading,
+  .delivery-grid,
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .delivery-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .tracking-search {
+    width: 100%;
+  }
+}
+
+@media (max-width: 540px) {
+  .delivery-heading {
+    padding: 4rem 1rem 12rem;
+  }
+
+  .delivery-heading::before {
+    background:
+      linear-gradient(180deg, rgba(251, 248, 241, 0.99) 0%, rgba(251, 248, 241, 0.90) 52%, rgba(251, 248, 241, 0.10) 100%),
+      url('/assets/img/fondo.png') center bottom / 620px auto no-repeat;
+  }
+
+  .delivery-shell {
+    padding: 3rem 1rem 5rem;
+  }
+
+  .coords,
+  .delivery-actions,
+  .info-grid,
+  .info-grid.compact {
+    grid-template-columns: 1fr;
+  }
+}

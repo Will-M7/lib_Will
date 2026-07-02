@@ -1,0 +1,73 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: gateway-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: gateway
+          service: gateway
+          __path__: /var/log/ms/gateway/*.log
+
+  - job_name: auth-service-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: auth-service
+          service: auth-service
+          __path__: /var/log/ms/auth-service/*.log
+
+  - job_name: catalogo-service-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: catalogo-service
+          service: catalogo-service
+          __path__: /var/log/ms/catalogo-service/*.log
+
+  - job_name: inventario-service-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: inventario-service
+          service: inventario-service
+          __path__: /var/log/ms/inventario-service/*.log
+
+  - job_name: venta-service-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: venta-service
+          service: venta-service
+          __path__: /var/log/ms/venta-service/*.log
+
+  - job_name: tienda-service-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: tienda-service
+          service: tienda-service
+          __path__: /var/log/ms/tienda-service/*.log
+
+  - job_name: auditoria-service-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: auditoria-service
+          service: auditoria-service
+          __path__: /var/log/ms/auditoria-service/*.log

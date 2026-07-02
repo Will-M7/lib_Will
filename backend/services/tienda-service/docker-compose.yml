@@ -1,0 +1,27 @@
+name: libwill-tienda
+
+services:
+  tienda-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: libwill/tienda-service:latest
+    container_name: tienda-service
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      CONFIG_SERVER_URL: http://config-server:7071
+      DB_HOST: mysql-tienda
+      DB_PORT: 3306
+      DB_NAME: db_tiendas
+      DB_USERNAME: libwill
+      DB_PASSWORD: libwill
+    ports:
+      - "8084:8084"
+    networks:
+      - ms-net
+
+networks:
+  ms-net:
+    external: true
+    name: ms-net

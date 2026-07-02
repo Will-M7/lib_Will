@@ -1,0 +1,15 @@
+<div class="client-shell">
+  <header class="client-header">
+    <a routerLink="/" class="client-brand"><span>LW</span><div>LibWill<small>MI ESPACIO</small></div></a>
+    <button class="client-menu-toggle" type="button" (click)="menuOpen.set(!menuOpen())"><i [class]="menuOpen() ? 'pi pi-times' : 'pi pi-bars'"></i></button>
+    <nav [class.open]="menuOpen()">
+      <a routerLink="/catalogo"><i class="pi pi-th-large"></i> Catálogo</a>
+      <a routerLink="/carrito"><i class="pi pi-shopping-bag"></i> Carrito @if(carrito.cantidadTotal()){<span>{{carrito.cantidadTotal()}}</span>}</a>
+      <a routerLink="/cliente/compras" routerLinkActive="active"><i class="pi pi-receipt"></i> Mis compras</a>
+      <a routerLink="/cliente/comprobantes" routerLinkActive="active"><i class="pi pi-file"></i> Comprobantes</a>
+      <a routerLink="/cliente/seguimiento-delivery" routerLinkActive="active"><i class="pi pi-truck"></i> Delivery</a>
+    </nav>
+    <div class="client-user"><span class="client-avatar">{{initial}}</span><div><small>SESIÓN CLIENTE</small><strong>{{displayName}}</strong></div><button type="button" (click)="logout()" title="Cerrar sesión"><i class="pi pi-sign-out"></i></button></div>
+  </header>
+  <main><router-outlet /></main>
+</div>

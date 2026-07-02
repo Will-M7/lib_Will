@@ -1,0 +1,22 @@
+name: libwill-auth-dev
+services:
+  mysql-auth-dev:
+    image: mysql:8.4
+    container_name: mysql-auth-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_auth
+      MYSQL_USER: libwill
+      MYSQL_PASSWORD: libwill
+    ports:
+      - "3315:3306"
+    volumes:
+      - mysql_auth_dev_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost","-uroot","-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  mysql_auth_dev_data:

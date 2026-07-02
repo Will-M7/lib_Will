@@ -1,0 +1,211 @@
+<section class="admin-page stores-page">
+  <header class="page-heading">
+    <div>
+      <span>RED LIBWILL</span>
+      <h1>Tiendas</h1>
+      <p>Administra los puntos de atención que conforman la operación multitienda.</p>
+    </div>
+    <button class="primary" type="button" (click)="abrirCrear()">
+      <i class="pi pi-plus"></i>Nueva tienda
+    </button>
+  </header>
+
+  @if (success()) {
+    <div class="toast"><i class="pi pi-check-circle"></i>{{ success() }}</div>
+  }
+
+  <div class="controls">
+    <div class="tabs">
+      @for (i of filtros; track i.value) {
+        <button type="button" [class.active]="filtro() === i.value" (click)="filtro.set(i.value)">
+          {{ i.label }} <b>{{ contar(i.value) }}</b>
+        </button>
+      }
+    </div>
+
+    <label
+      ><i class="pi pi-search"></i
+      ><input
+        placeholder="Buscar nombre, código o dirección..."
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+    /></label>
+  </div>
+
+  @if (loading()) {
+    <div class="store-grid">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="skeleton"><span></span><span></span><span></span></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="state">
+      <i class="pi pi-wifi"></i>
+      <h2>Tiendas temporalmente fuera de línea</h2>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!filtradas().length) {
+    <div class="state">
+      <i class="pi pi-building"></i>
+      <h2>No encontramos tiendas</h2>
+      <p>Crea una tienda o ajusta los filtros.</p>
+      <button type="button" (click)="abrirCrear()">Nueva tienda</button>
+    </div>
+  } @else {
+    <div class="store-grid">
+      @for (t of filtradas(); track t.id) {
+        <article class="store-card">
+          <header>
+            <span><i class="pi pi-building"></i></span>
+            <div>
+              <small>TIENDA #{{ t.id }} · {{ t.codigo || 'SIN CÓDIGO' }}</small>
+              <h2>{{ t.nombre }}</h2>
+            </div>
+            <b [class.offline]="!t.online"
+              ><i class="pi pi-circle-fill"></i>{{ t.online ? 'ONLINE' : 'OFFLINE' }}</b
+            >
+          </header>
+
+          <div class="location">
+            <i class="pi pi-map-marker"></i
+            ><span
+              ><strong>{{ t.direccion || 'Dirección no informada' }}</strong
+              ><small>{{ t.distrito || '' }} {{ t.ciudad || '' }}</small></span
+            >
+          </div>
+
+          <div class="store-facts">
+            <span
+              ><small>ESTADO</small
+              ><b>{{ t.activa === false ? 'INACTIVA' : t.estado || 'ACTIVA' }}</b></span
+            ><span
+              ><small>TELÉFONO</small><b>{{ t.telefono || 'No informado' }}</b></span
+            ><span
+              ><small>TERMINALES</small><b>{{ t.cantidadTerminales ?? '—' }}</b></span
+            >
+          </div>
+
+          <footer>
+            <button type="button" (click)="abrir(t, 'ver')"><i class="pi pi-eye"></i>Ver</button
+            ><button type="button" (click)="abrir(t, 'editar')">
+              <i class="pi pi-pencil"></i>Editar</button
+            ><button class="danger" type="button" (click)="abrir(t, 'eliminar')">
+              <i class="pi pi-trash"></i>Eliminar</button
+            ><a routerLink="/admin/terminales" [queryParams]="{ tiendaId: t.id }"
+              ><i class="pi pi-desktop"></i>Terminales</a
+            ><a routerLink="/admin/inventario" [queryParams]="{ tiendaId: t.id }"
+              ><i class="pi pi-warehouse"></i>Inventario</a
+            >
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (modal(); as m) {
+  <div class="backdrop" (click)="cerrar()">
+    <section class="modal" (click)="$event.stopPropagation()">
+      <header>
+        <div>
+          <span>{{
+            m === 'crear'
+              ? 'NUEVA TIENDA'
+              : m === 'editar'
+                ? 'EDITAR TIENDA'
+                : m === 'ver'
+                  ? 'DETALLE DE TIENDA'
+                  : 'ELIMINAR TIENDA'
+          }}</span>
+          <h2>{{ m === 'crear' ? 'Crear tienda' : selected()?.nombre }}</h2>
+        </div>
+        <button type="button" (click)="cerrar()"><i class="pi pi-times"></i></button>
+      </header>
+
+      @if (m === 'crear' || m === 'editar') {
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+          <div class="form-grid">
+            <label>Código<input formControlName="codigo" placeholder="Ej. TDA-01" /></label
+            ><label
+              >Nombre *<input formControlName="nombre" placeholder="Nombre de la tienda" />
+              @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+                <small>El nombre es obligatorio.</small>
+              }</label
+            ><label class="wide"
+              >Dirección<input
+                formControlName="direccion"
+                placeholder="Dirección completa" /></label
+            ><label>Teléfono<input formControlName="telefono" /></label
+            ><label>Ciudad<input formControlName="ciudad" /></label
+            ><label>Distrito<input formControlName="distrito" /></label
+            ><label
+              >Estado<select formControlName="estado">
+                <option value="OPERATIVA">Operativa</option>
+                <option value="MANTENIMIENTO">Mantenimiento</option>
+                <option value="CERRADA">Cerrada</option>
+              </select></label
+            >
+          </div>
+
+          <div class="switches">
+            <label
+              ><input type="checkbox" formControlName="activa" /><span></span>
+              <div><b>Tienda activa</b><small>Disponible para operar</small></div></label
+            ><label
+              ><input type="checkbox" formControlName="online" /><span></span>
+              <div><b>Conectada online</b><small>Estado de conectividad DEV</small></div></label
+            >
+          </div>
+
+          @if (modalError()) {
+            <p class="modal-error">{{ modalError() }}</p>
+          }
+
+          <footer>
+            <button type="button" (click)="cerrar()">Cancelar</button
+            ><button class="save" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar tienda' }}
+            </button>
+          </footer>
+        </form>
+      }
+
+      @if (m === 'ver' && selected(); as t) {
+        <div class="detail">
+          <i class="pi pi-building"></i>
+          <h3>{{ t.nombre }}</h3>
+          <p>{{ t.direccion || 'Sin dirección registrada.' }}</p>
+          <div>
+            <span>Código</span><b>{{ t.codigo || '—' }}</b
+            ><span>Ubicación</span><b>{{ t.distrito || '—' }}, {{ t.ciudad || '—' }}</b
+            ><span>Estado</span><b>{{ t.estado || '—' }}</b
+            ><span>Responsable</span><b>{{ t.responsable || '—' }}</b>
+          </div>
+        </div>
+      }
+
+      @if (m === 'eliminar' && selected(); as t) {
+        <div class="delete">
+          <i class="pi pi-trash"></i>
+          <h3>¿Eliminar “{{ t.nombre }}”?</h3>
+          <p>El backend puede rechazar la operación si tiene terminales o inventario asociado.</p>
+        </div>
+        @if (modalError()) {
+          <p class="modal-error">{{ modalError() }}</p>
+        }
+        <footer class="delete-footer">
+          <button type="button" (click)="cerrar()">Cancelar</button
+          ><button
+            class="danger-button"
+            type="button"
+            (click)="confirmarEliminar()"
+            [disabled]="saving()"
+          >
+            {{ saving() ? 'Eliminando...' : 'Eliminar tienda' }}
+          </button>
+        </footer>
+      }
+    </section>
+  </div>
+}

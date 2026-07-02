@@ -1,0 +1,243 @@
+<section class="admin-page report-page">
+  <header class="page-heading">
+    <div>
+      <span>Inteligencia operativa</span>
+      <h1>Reportes</h1>
+      <p>Indicadores comerciales y de inventario para tomar decisiones rapidas en LibWill.</p>
+    </div>
+
+    <button type="button" (click)="cargar()" [disabled]="loading()">
+      <i [class]="loading() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"></i>
+      Actualizar
+    </button>
+  </header>
+
+  <div class="filters">
+    <label>
+      <span>Desde</span>
+      <input type="date" [(ngModel)]="desde" />
+    </label>
+
+    <label>
+      <span>Hasta</span>
+      <input type="date" [(ngModel)]="hasta" />
+    </label>
+
+    <label>
+      <span>Tienda</span>
+      <select [(ngModel)]="tiendaId">
+        <option value="">Todas las tiendas</option>
+        @for (tienda of tiendas(); track tienda.id) {
+          <option [value]="tienda.id">{{ tienda.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Canal</span>
+      <select [(ngModel)]="canal">
+        <option value="">Todos</option>
+        <option value="ONLINE">Online</option>
+        <option value="FISICA">Fisica</option>
+      </select>
+    </label>
+  </div>
+
+  @if (error()) {
+    <div class="notice error">
+      <i class="pi pi-wifi"></i>
+      <span>
+        <strong>Reportes no disponibles</strong>
+        {{ error() }}
+      </span>
+      <button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  }
+
+  @if (parcial()) {
+    <div class="notice warning">
+      <i class="pi pi-info-circle"></i>
+      <span>
+        <strong>Informacion parcial</strong>
+        Algunos indicadores no respondieron; los datos disponibles siguen visibles.
+      </span>
+    </div>
+  }
+
+  <div class="kpi-grid">
+    @if (loading()) {
+      @for (item of [1, 2, 3, 4, 5, 6, 7]; track item) {
+        <div class="kpi skeleton"></div>
+      }
+    } @else {
+      <article class="kpi main">
+        <span>Ventas totales</span>
+        <strong>{{ resumen().totalVentas }}</strong>
+        <small>{{ resumen().ventasHoy }} realizadas hoy</small>
+        <i class="pi pi-shopping-bag"></i>
+      </article>
+
+      <article class="kpi">
+        <span>Ingresos</span>
+        <strong>{{ resumen().totalIngresos | currency: 'PEN' : 'symbol' : '1.0-0' }}</strong>
+        <small>Periodo seleccionado</small>
+        <i class="pi pi-wallet"></i>
+      </article>
+
+      <article class="kpi">
+        <span>Online</span>
+        <strong>{{ resumen().totalOnline }}</strong>
+        <small>Ventas ecommerce</small>
+        <i class="pi pi-globe"></i>
+      </article>
+
+      <article class="kpi">
+        <span>Fisicas</span>
+        <strong>{{ resumen().totalFisicas }}</strong>
+        <small>Ventas en POS</small>
+        <i class="pi pi-desktop"></i>
+      </article>
+
+      <article class="kpi warn">
+        <span>Pagos pendientes</span>
+        <strong>{{ resumen().pagosPendientes }}</strong>
+        <small>Por revisar</small>
+        <i class="pi pi-clock"></i>
+      </article>
+
+      <article class="kpi">
+        <span>Comprobantes</span>
+        <strong>{{ resumen().comprobantesEmitidos }}</strong>
+        <small>Emitidos</small>
+        <i class="pi pi-file"></i>
+      </article>
+
+      <article class="kpi danger">
+        <span>Stock bajo</span>
+        <strong>{{ resumen().productosBajoStock }}</strong>
+        <small>Productos con alerta</small>
+        <i class="pi pi-exclamation-triangle"></i>
+      </article>
+    }
+  </div>
+
+  <div class="charts-grid">
+    <article class="chart-card wide">
+      <header>
+        <div>
+          <span>Tendencia</span>
+          <h2>Ventas por dia</h2>
+        </div>
+        <i class="pi pi-chart-line"></i>
+      </header>
+      <div class="chart-box">
+        <canvas #ventasDia></canvas>
+        @if (!loading() && !ventasPorDia().length) {
+          <div class="chart-empty">
+            <i class="pi pi-chart-line"></i>
+            <span>Sin ventas para graficar</span>
+          </div>
+        }
+      </div>
+    </article>
+
+    <article class="chart-card">
+      <header>
+        <div>
+          <span>Distribucion</span>
+          <h2>Ventas por canal</h2>
+        </div>
+        <i class="pi pi-chart-pie"></i>
+      </header>
+      <div class="chart-box">
+        <canvas #ventasCanal></canvas>
+        @if (!loading() && !ventasPorCanal().length) {
+          <div class="chart-empty">
+            <i class="pi pi-chart-pie"></i>
+            <span>Sin datos por canal</span>
+          </div>
+        }
+      </div>
+    </article>
+
+    <article class="chart-card">
+      <header>
+        <div>
+          <span>Red LibWill</span>
+          <h2>Ventas por tienda</h2>
+        </div>
+        <i class="pi pi-building"></i>
+      </header>
+      <div class="chart-box">
+        <canvas #ventasTienda></canvas>
+        @if (!loading() && !ventasPorTienda().length) {
+          <div class="chart-empty">
+            <i class="pi pi-building"></i>
+            <span>Sin datos por tienda</span>
+          </div>
+        }
+      </div>
+    </article>
+
+    <article class="chart-card wide">
+      <header>
+        <div>
+          <span>Top productos</span>
+          <h2>Productos mas vendidos</h2>
+        </div>
+        <i class="pi pi-star"></i>
+      </header>
+      <div class="chart-box">
+        <canvas #productosTop></canvas>
+        @if (!loading() && !productosMasVendidos().length) {
+          <div class="chart-empty">
+            <i class="pi pi-star"></i>
+            <span>Aun no hay productos destacados</span>
+          </div>
+        }
+      </div>
+    </article>
+  </div>
+
+  <article class="stock-panel">
+    <header>
+      <div>
+        <span>Control de inventario</span>
+        <h2>Productos con stock bajo</h2>
+      </div>
+      <b>{{ stockBajo().length }} alertas</b>
+    </header>
+
+    @if (loading()) {
+      <div class="stock-skeleton"></div>
+      <div class="stock-skeleton"></div>
+    } @else if (!stockBajo().length) {
+      <div class="empty">
+        <i class="pi pi-check-circle"></i>
+        <strong>Sin alertas disponibles</strong>
+        <p>Las alertas apareceran cuando el servicio reporte existencias bajo el minimo.</p>
+      </div>
+    } @else {
+      <div class="stock-grid">
+        @for (item of stockBajo(); track item.productoId + '-' + item.tiendaId) {
+          <div class="stock-row">
+            <span class="stock-icon"><i class="pi pi-box"></i></span>
+            <div>
+              <strong>{{ item.producto }}</strong>
+              <small>{{ item.tienda }}</small>
+            </div>
+            <span>
+              <small>Disponible</small>
+              <b>{{ item.disponible }}</b>
+            </span>
+            <span>
+              <small>Minimo</small>
+              <b>{{ item.stockMinimo }}</b>
+            </span>
+            <em [class.out]="item.disponible <= 0">{{ item.estado.replace('_', ' ') }}</em>
+          </div>
+        }
+      </div>
+    }
+  </article>
+</section>

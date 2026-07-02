@@ -1,0 +1,467 @@
+:host {
+  display: block;
+  color: #10233b;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(35, 200, 139, 0.12), transparent 26%),
+    radial-gradient(circle at 86% 2%, rgba(201, 160, 74, 0.12), transparent 22%),
+    linear-gradient(135deg, #fbf8f1, #ffffff 46%, #f1f7f4);
+}
+
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(22, 58, 97, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 58, 97, 0.026) 1px, transparent 1px);
+  background-size: 34px 34px;
+  pointer-events: none;
+}
+
+.receipts-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 340px;
+  padding: 5.6rem max(1.4rem, calc((100vw - 1120px) / 2)) 3.8rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.receipts-heading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    linear-gradient(90deg, rgba(251, 248, 241, 0.99) 0%, rgba(251, 248, 241, 0.94) 28%, rgba(251, 248, 241, 0.58) 54%, rgba(251, 248, 241, 0.10) 78%),
+    url('/assets/img/fondo.png') right center / min(68vw, 880px) auto no-repeat;
+}
+
+.receipts-heading::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 100px;
+  z-index: -2;
+  background: linear-gradient(180deg, transparent, #fbf8f1);
+}
+
+.receipts-heading span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(201, 160, 74, 0.34);
+  border-radius: 0.65rem;
+  color: #735719;
+  background: rgba(255, 248, 228, 0.84);
+  box-shadow: 0 10px 24px rgba(201, 160, 74, 0.10);
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.receipts-heading span::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #c9a04a;
+}
+
+.receipts-heading h1 {
+  margin: 1rem 0 0.8rem;
+  color: #10233b;
+  font-size: clamp(3.2rem, 5vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+}
+
+.receipts-heading p {
+  max-width: 620px;
+  color: #687688;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+.receipts-heading > i {
+  margin-right: 7%;
+  color: rgba(16, 35, 59, 0.08);
+  font-size: 7rem;
+}
+
+.receipts-shell {
+  max-width: 1120px;
+  min-height: 55vh;
+  margin: auto;
+  padding: 4rem 1.4rem 7rem;
+}
+
+.receipts-empty,
+.receipt-card,
+.receipt-state,
+.receipt-skeleton {
+  border: 1px solid rgba(16, 35, 59, 0.10);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 16px 42px rgba(25, 39, 56, 0.09);
+  backdrop-filter: blur(14px);
+}
+
+.receipts-empty {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 4rem;
+  align-items: center;
+  padding: 3.5rem;
+  border-radius: 1rem;
+}
+
+.receipt-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 340px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(160deg, rgba(16, 35, 59, 0.96), rgba(20, 141, 103, 0.82)),
+    url('/assets/img/fondo.png') right bottom / 440px auto no-repeat;
+  color: #fff;
+  box-shadow: 12px 13px 0 rgba(35, 200, 139, 0.12);
+}
+
+.receipt-visual > span {
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+}
+
+.receipt-visual > i {
+  color: #82ead0;
+  font-size: 5rem;
+}
+
+.receipt-visual > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.receipt-visual small {
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.5rem;
+}
+
+.receipt-visual b {
+  margin-top: 0.3rem;
+  font-size: 0.68rem;
+}
+
+.receipts-copy > span {
+  color: #148d67;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.receipts-copy h2 {
+  margin: 0.7rem 0 1rem;
+  color: #10233b;
+  font-size: 2.2rem;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.receipts-copy > p {
+  color: #687688;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.receipts-copy ul {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+}
+
+.receipts-copy li {
+  margin: 0.7rem 0;
+  color: #10233b;
+  font-size: 0.72rem;
+}
+
+.receipts-copy li i {
+  margin-right: 0.5rem;
+  color: #148d67;
+}
+
+.receipts-copy > div {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.receipts-copy a,
+.receipt-state button,
+.receipt-state a {
+  padding: 0.82rem 1rem;
+  border: 1px solid rgba(16, 35, 59, 0.13);
+  border-radius: 0.7rem;
+  color: #10233b;
+  font-size: 0.65rem;
+  font-weight: 900;
+}
+
+.receipts-copy a:first-child,
+.receipt-state button {
+  border: 0;
+  background: linear-gradient(135deg, #148d67, #27b8c8);
+  color: #fff;
+  box-shadow: 0 14px 30px rgba(35, 200, 139, 0.20);
+}
+
+.receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.receipt-card {
+  padding: 1.2rem;
+  border-radius: 1rem;
+}
+
+.receipt-card.selected {
+  border-color: rgba(35, 200, 139, 0.48);
+  box-shadow: 0 0 0 3px rgba(35, 200, 139, 0.12), 0 16px 42px rgba(25, 39, 56, 0.09);
+}
+
+.receipt-card header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(16, 35, 59, 0.09);
+}
+
+.receipt-card header > span {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(35, 200, 139, 0.24);
+  border-radius: 0.7rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+}
+
+.receipt-card header > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.receipt-card header small {
+  color: #148d67;
+  font-size: 0.5rem;
+  font-weight: 900;
+}
+
+.receipt-card h2 {
+  overflow: hidden;
+  margin: 0.2rem 0;
+  color: #10233b;
+  font-size: 0.74rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.receipt-card header > b {
+  padding: 0.35rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+  font-size: 0.48rem;
+}
+
+.receipt-data {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 1rem 0;
+}
+
+.receipt-data > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.receipt-data small {
+  color: #8b96a3;
+  font-size: 0.46rem;
+}
+
+.receipt-data strong {
+  overflow: hidden;
+  margin-top: 0.25rem;
+  color: #10233b;
+  font-size: 0.62rem;
+  text-overflow: ellipsis;
+}
+
+.receipt-card > a,
+.no-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.72rem;
+  border-radius: 0.65rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+  font-size: 0.6rem;
+  font-weight: 900;
+}
+
+.no-download {
+  background: #f4f7f4;
+  color: #687688;
+}
+
+.receipt-filter {
+  margin-bottom: 1rem;
+  padding: 0.78rem;
+  border: 1px solid rgba(35, 200, 139, 0.22);
+  border-radius: 0.72rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+  font-size: 0.6rem;
+  font-weight: 850;
+}
+
+.receipt-state {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 5rem 1rem;
+  border-radius: 1rem;
+}
+
+.receipt-state > span {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 1px solid rgba(35, 200, 139, 0.24);
+  border-radius: 0.9rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+  font-size: 1.4rem;
+}
+
+.receipt-state p {
+  max-width: 550px;
+  color: #687688;
+  font-size: 0.72rem;
+  line-height: 1.65;
+}
+
+.receipt-state button {
+  margin: 1rem 0 0.6rem;
+}
+
+.receipt-skeleton {
+  height: 220px;
+  padding: 1.2rem;
+  border-radius: 1rem;
+}
+
+.receipt-skeleton span {
+  display: block;
+  height: 15px;
+  margin-bottom: 1rem;
+  border-radius: 6px;
+  background: rgba(16, 35, 59, 0.08);
+  animation: pulse 1.4s infinite;
+}
+
+.receipt-skeleton span:first-child {
+  height: 55px;
+}
+
+.receipt-skeleton span:last-child {
+  width: 60%;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 850px) {
+  .receipt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .receipts-empty {
+    grid-template-columns: 1fr;
+    padding: 2rem;
+    gap: 2.5rem;
+  }
+
+  .receipt-visual {
+    min-height: 280px;
+  }
+
+  .receipts-heading > i {
+    display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .receipts-heading {
+    padding: 4rem 1rem 12rem;
+  }
+
+  .receipts-heading::before {
+    background:
+      linear-gradient(180deg, rgba(251, 248, 241, 0.99) 0%, rgba(251, 248, 241, 0.90) 52%, rgba(251, 248, 241, 0.10) 100%),
+      url('/assets/img/fondo.png') center bottom / 620px auto no-repeat;
+  }
+
+  .receipts-shell {
+    padding: 3rem 1rem 5rem;
+  }
+
+  .receipt-grid,
+  .receipt-data {
+    grid-template-columns: 1fr;
+  }
+
+  .receipts-copy > div {
+    flex-direction: column;
+  }
+
+  .receipts-copy a {
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .receipt-card > a,
+  .no-download {
+    min-height: 44px;
+  }
+
+  .receipt-state {
+    padding: 4rem 1rem;
+  }
+}

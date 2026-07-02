@@ -1,0 +1,3 @@
+INSERT INTO roles (nombre)
+VALUES ('ROLE_REPARTIDOR')
+ON DUPLICATE KEY UPDATE nombre = VALUES(nombre);

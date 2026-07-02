@@ -1,0 +1,169 @@
+<section class="admin-page dashboard-page">
+  <header class="admin-page-heading">
+    <div>
+      <span>Resumen operativo</span>
+      <h1>Dashboard</h1>
+      <p>Vista rapida de ventas, pagos, comprobantes y productos activos en LibWill.</p>
+    </div>
+
+    <button type="button" (click)="cargar()">
+      <i class="pi pi-refresh"></i>
+      Actualizar
+    </button>
+  </header>
+
+  @if (offline()) {
+    <div class="admin-notice">
+      <i class="pi pi-wifi"></i>
+      <span>
+        <strong>Vista en modo de respaldo</strong>
+        Algunos servicios no respondieron. Las tarjetas disponibles permanecen operativas.
+      </span>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="metric-grid">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="metric-skeleton">
+          <span></span>
+          <b></b>
+          <small></small>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="metric-grid">
+      <article class="metric-card primary">
+        <div>
+          <span>Ventas del dia</span>
+          <strong>{{ metricas().ventasDia }}</strong>
+          <small>{{ metricas().totalDia | currency: 'PEN' : 'symbol' : '1.2-2' }} acumulado</small>
+        </div>
+        <i class="pi pi-shopping-bag"></i>
+      </article>
+
+      <article class="metric-card warning">
+        <div>
+          <span>Pagos en revision</span>
+          <strong>{{ metricas().pagosRevision }}</strong>
+          <small>Requieren validacion</small>
+        </div>
+        <i class="pi pi-clock"></i>
+      </article>
+
+      <article class="metric-card">
+        <div>
+          <span>Ventas online</span>
+          <strong>{{ metricas().ventasOnline }}</strong>
+          <small>Canal ecommerce</small>
+        </div>
+        <i class="pi pi-globe"></i>
+      </article>
+
+      <article class="metric-card">
+        <div>
+          <span>Comprobantes</span>
+          <strong>{{ metricas().comprobantes }}</strong>
+          <small>Documentos internos</small>
+        </div>
+        <i class="pi pi-file"></i>
+      </article>
+
+      <article class="metric-card">
+        <div>
+          <span>Productos activos</span>
+          <strong>{{ metricas().productos }}</strong>
+          <small>Disponibles en catalogo</small>
+        </div>
+        <i class="pi pi-box"></i>
+      </article>
+
+      <article class="metric-card muted">
+        <div>
+          <span>Alertas de stock</span>
+          <strong>—</strong>
+          <small>Conexion en siguiente fase</small>
+        </div>
+        <i class="pi pi-exclamation-triangle"></i>
+      </article>
+    </div>
+  }
+
+  <div class="dashboard-panels">
+    <article class="review-panel">
+      <header>
+        <div>
+          <span>Atencion requerida</span>
+          <h2>Pagos recientes</h2>
+        </div>
+        <a routerLink="/admin/pagos">Ver todos <i class="pi pi-arrow-right"></i></a>
+      </header>
+
+      @if (loading()) {
+        <div class="row-skeleton"></div>
+        <div class="row-skeleton"></div>
+      } @else if (!pagosRecientes().length) {
+        <div class="panel-empty">
+          <i class="pi pi-check-circle"></i>
+          <strong>Sin pagos pendientes</strong>
+          <span>Los vouchers nuevos apareceran aqui.</span>
+        </div>
+      } @else {
+        @for (pago of pagosRecientes(); track pago.id) {
+          <div class="payment-row">
+            <span class="payment-icon"><i class="pi pi-wallet"></i></span>
+            <div>
+              <strong>Pago #{{ pago.id || '—' }} · Venta #{{ pago.ventaId || '—' }}</strong>
+              <small>{{ pago.clienteNombre || 'Cliente no informado' }}</small>
+            </div>
+            <b [class]="'state ' + pago.estado.toLowerCase().replace('_', '-')">
+              {{ pago.estado.replace('_', ' ') }}
+            </b>
+            <span class="amount">
+              {{
+                pago.monto !== undefined ? (pago.monto | currency: 'PEN' : 'symbol' : '1.2-2') : '—'
+              }}
+            </span>
+          </div>
+        }
+      }
+    </article>
+
+    <article class="quick-panel">
+      <header>
+        <span>Accesos rapidos</span>
+        <h2>Gestiona la operacion</h2>
+      </header>
+
+      <div>
+        <a routerLink="/admin/pagos">
+          <i class="pi pi-wallet"></i>
+          <span>
+            <strong>Revisar pagos</strong>
+            Validar vouchers recibidos
+          </span>
+          <i class="pi pi-angle-right"></i>
+        </a>
+
+        <a routerLink="/admin/ventas">
+          <i class="pi pi-receipt"></i>
+          <span>
+            <strong>Consultar ventas</strong>
+            Revisar canales y estados
+          </span>
+          <i class="pi pi-angle-right"></i>
+        </a>
+
+        <a routerLink="/admin/comprobantes">
+          <i class="pi pi-file"></i>
+          <span>
+            <strong>Ver comprobantes</strong>
+            Documentos internos DEV
+          </span>
+          <i class="pi pi-angle-right"></i>
+        </a>
+      </div>
+    </article>
+  </div>
+</section>

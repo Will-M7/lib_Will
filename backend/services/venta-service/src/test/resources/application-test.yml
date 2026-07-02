@@ -1,0 +1,36 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+  flyway:
+    enabled: false
+  datasource:
+    url: jdbc:h2:mem:venta_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+jwt:
+  secret: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  issuer: auth-service
+
+libwill:
+  pagos:
+    storage-path: target/test-storage/pagos/comprobantes
+    max-file-size: 5MB

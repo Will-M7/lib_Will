@@ -1,0 +1,300 @@
+<section class="pos-page">
+  <header class="page-head">
+    <div>
+      <span>NUEVA OPERACIÓN</span>
+      <h1>Venta física</h1>
+      <p>Registra productos y cobra desde una caja clara y rápida.</p>
+    </div>
+    <div class="clock">
+      <i class="pi pi-clock"></i
+      ><span
+        ><small>Sesión de caja</small><strong>{{ ahora | date: 'dd MMM, HH:mm' }}</strong></span
+      >
+    </div>
+  </header>
+
+  @if (avisoContexto()) {
+    <div class="notice warning">
+      <i class="pi pi-exclamation-triangle"></i>{{ avisoContexto() }}
+    </div>
+  }
+  @if (mensaje()) {
+    <div class="notice success"><i class="pi pi-check-circle"></i>{{ mensaje() }}</div>
+  }
+
+  <div class="context-card">
+    <label
+      ><span>Tienda</span
+      ><select
+        [ngModel]="tiendaId()"
+        (ngModelChange)="cambiarTienda($event)"
+        [disabled]="cargandoContexto()"
+      >
+        @for (tienda of tiendas(); track tienda.id) {
+          <option [value]="tienda.id">
+            {{ tienda.codigo ? tienda.codigo + ' · ' : '' }}{{ tienda.nombre }}
+          </option>
+        }
+      </select></label
+    >
+    <label
+      ><span>Terminal</span
+      ><select
+        [ngModel]="terminalId()"
+        (ngModelChange)="cambiarTerminal($event)"
+        [disabled]="cargandoContexto()"
+      >
+        @for (terminal of terminales(); track terminal.id) {
+          <option [value]="terminal.id">
+            {{ terminal.codigo ? terminal.codigo + ' · ' : '' }}{{ terminal.nombre }}
+          </option>
+        }
+      </select></label
+    >
+    <label
+      ><span>Comprobante</span
+      ><select [ngModel]="tipoComprobante()" (ngModelChange)="tipoComprobante.set($event)">
+        <option value="TICKET">Ticket</option>
+        <option value="BOLETA">Boleta</option>
+        <option value="FACTURA">Factura</option>
+      </select></label
+    >
+    <label
+      ><span>Método de pago</span
+      ><select [ngModel]="metodoPago()" (ngModelChange)="metodoPago.set($event)">
+        <option value="EFECTIVO">Efectivo</option>
+        <option value="YAPE">Yape</option>
+        <option value="TARJETA">Tarjeta</option>
+        <option value="TRANSFERENCIA">Transferencia</option>
+        <option value="OTRO">Otro</option>
+      </select></label
+    >
+  </div>
+
+  @if (tipoComprobante() === 'FACTURA') {
+    <div class="invoice-data">
+      <div>
+        <span>DATOS DE FACTURACIÓN</span
+        ><small>Opcionales mientras el contrato DEV no los exija.</small>
+      </div>
+      <label
+        ><span>RUC</span
+        ><input [(ngModel)]="ruc" maxlength="11" inputmode="numeric" placeholder="20123456789"
+      /></label>
+      <label
+        ><span>Razón social</span
+        ><input [(ngModel)]="razonSocial" placeholder="Empresa demo S.A.C."
+      /></label>
+      <label
+        ><span>Dirección fiscal</span
+        ><input [(ngModel)]="direccionFiscal" placeholder="Dirección fiscal"
+      /></label>
+    </div>
+  }
+
+  <div class="workspace-pos">
+    <section class="products-panel">
+      <header>
+        <div>
+          <span>CATÁLOGO DE CAJA</span>
+          <h2>Agregar productos</h2>
+        </div>
+        <b>{{ productosFiltrados().length }} resultados</b>
+      </header>
+      <label class="product-search"
+        ><i class="pi pi-search"></i
+        ><input
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          placeholder="Nombre, SKU, código o ID"
+        /><kbd>BUSCAR</kbd></label
+      >
+      @if (avisoInventario()) {
+        <div class="stock-notice"><i class="pi pi-info-circle"></i>{{ avisoInventario() }}</div>
+      }
+      @if (cargandoProductos()) {
+        <div class="product-list">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="product-row skeleton"></div>
+          }
+        </div>
+      } @else if (errorProductos()) {
+        <div class="panel-state">
+          <i class="pi pi-wifi"></i><strong>Catálogo no disponible</strong>
+          <p>{{ errorProductos() }}</p>
+          <button type="button" (click)="ngOnInit()">Reintentar</button>
+        </div>
+      } @else if (!productosFiltrados().length) {
+        <div class="panel-state">
+          <i class="pi pi-search"></i><strong>Sin coincidencias</strong>
+          <p>Prueba con otro nombre, código o identificador.</p>
+        </div>
+      } @else {
+        <div class="product-list">
+          @for (producto of productosFiltrados(); track producto.id) {
+            <article class="product-row">
+              <div class="product-icon">
+                @if (producto.imagenUrl) {
+                  <img [src]="producto.imagenUrl" [alt]="producto.nombre" />
+                } @else {
+                  <i class="pi pi-box"></i>
+                }
+              </div>
+              <div class="product-copy">
+                <small>{{ producto.sku || 'ID ' + producto.id }}</small
+                ><strong>{{ producto.nombre }}</strong
+                ><span>{{ producto.categoria || 'Sin categoría' }}</span>
+              </div>
+              <div class="product-price">
+                <strong>{{ producto.precio | currency: 'PEN' : 'symbol' : '1.2-2' }}</strong
+                ><small [class.out]="stockDe(producto.id) === 0"
+                  ><i class="pi pi-circle-fill"></i>{{ estadoStock(producto) }}</small
+                >
+              </div>
+              <button
+                type="button"
+                class="add-button"
+                (click)="agregar(producto)"
+                [disabled]="stockDe(producto.id) === 0"
+                [attr.aria-label]="'Agregar ' + producto.nombre"
+              >
+                <i class="pi pi-plus"></i><span>Agregar</span>
+              </button>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <aside class="cart-panel">
+      <header>
+        <div>
+          <span>VENTA ACTUAL</span>
+          <h2>Carrito</h2>
+        </div>
+        <b>{{ cantidadTotal() }} uds.</b>
+      </header>
+      @if (!carrito().length) {
+        <div class="empty-cart">
+          <span><i class="pi pi-shopping-bag"></i></span><strong>La venta está vacía</strong>
+          <p>Busca un producto y agrégalo para comenzar.</p>
+        </div>
+      } @else {
+        <div class="cart-items">
+          @for (item of carrito(); track item.producto.id) {
+            <article class="cart-item">
+              <div>
+                <small>{{ item.producto.sku || 'ID ' + item.producto.id }}</small
+                ><strong>{{ item.producto.nombre }}</strong
+                ><span>{{ item.precio | currency: 'PEN' : 'symbol' : '1.2-2' }} c/u</span>
+              </div>
+              <button
+                class="remove"
+                type="button"
+                (click)="quitar(item.producto.id)"
+                [attr.aria-label]="'Quitar ' + item.producto.nombre"
+              >
+                <i class="pi pi-trash"></i>
+              </button>
+              <label
+                ><button
+                  type="button"
+                  (click)="actualizarCantidad(item.producto.id, item.cantidad - 1)"
+                >
+                  −</button
+                ><input
+                  [ngModel]="item.cantidad"
+                  (ngModelChange)="actualizarCantidad(item.producto.id, $event)"
+                  type="number"
+                  min="1"
+                  [attr.max]="item.stockDisponible ?? null"
+                /><button
+                  type="button"
+                  (click)="actualizarCantidad(item.producto.id, item.cantidad + 1)"
+                >
+                  +
+                </button></label
+              >
+              <b>{{ item.subtotal | currency: 'PEN' : 'symbol' : '1.2-2' }}</b>
+            </article>
+          }
+        </div>
+        <button type="button" class="clear" (click)="limpiarCarrito()">
+          <i class="pi pi-trash"></i> Limpiar carrito
+        </button>
+      }
+
+      <div class="sale-summary">
+        <span
+          >Subtotal <b>{{ total() | currency: 'PEN' : 'symbol' : '1.2-2' }}</b></span
+        ><span>Descuentos <b>S/ 0.00</b></span>
+        <div>
+          <small>TOTAL A COBRAR</small
+          ><strong>{{ total() | currency: 'PEN' : 'symbol' : '1.2-2' }}</strong>
+        </div>
+      </div>
+      @if (errorVenta()) {
+        <div class="sale-error"><i class="pi pi-exclamation-circle"></i>{{ errorVenta() }}</div>
+      }
+      <button
+        type="button"
+        class="confirm"
+        (click)="confirmarVenta()"
+        [disabled]="procesando() || !carrito().length"
+      >
+        <i [class]="procesando() ? 'pi pi-spin pi-spinner' : 'pi pi-check-circle'"></i
+        >{{ procesando() ? 'Registrando venta...' : 'Confirmar venta' }}
+      </button>
+      <small class="secure"
+        ><i class="pi pi-shield"></i> La disponibilidad final será validada por
+        venta-service.</small
+      >
+    </aside>
+  </div>
+</section>
+
+@if (ticket(); as comprobante) {
+  <div class="ticket-backdrop" role="presentation">
+    <section class="ticket" role="dialog" aria-modal="true" aria-label="Venta registrada">
+      <header>
+        <span><i class="pi pi-check"></i></span><small>VENTA REGISTRADA</small>
+        <h2>
+          {{ comprobante.resultado.tipoComprobante || tipoComprobante() }} #{{
+            comprobante.resultado.ventaId
+          }}
+        </h2>
+        <p>{{ comprobante.resultado.fecha || (ahora | date: 'dd/MM/yyyy HH:mm') }}</p>
+      </header>
+      <div class="ticket-context">
+        <span>{{ comprobante.tiendaNombre }}</span
+        ><span>{{ comprobante.terminalNombre }}</span>
+      </div>
+      <div class="ticket-lines">
+        @for (item of comprobante.items; track item.producto.id) {
+          <div>
+            <span
+              ><b>{{ item.cantidad }} ×</b> {{ item.producto.nombre }}</span
+            ><strong>{{ item.subtotal | currency: 'PEN' : 'symbol' : '1.2-2' }}</strong>
+          </div>
+        }
+      </div>
+      <div class="ticket-total">
+        <span>Total</span
+        ><strong>{{ comprobante.total | currency: 'PEN' : 'symbol' : '1.2-2' }}</strong
+        ><small>{{ comprobante.metodoPago }}</small>
+      </div>
+      @if (comprobante.resultado.comprobanteId) {
+        <p class="receipt-id">
+          <i class="pi pi-file"></i> Comprobante interno {{ comprobante.resultado.comprobanteId }}
+        </p>
+      }
+      <footer>
+        <button type="button" class="print" (click)="imprimir()">
+          <i class="pi pi-print"></i> Imprimir</button
+        ><button type="button" class="next" (click)="nuevaVenta()">
+          <i class="pi pi-plus"></i> Nueva venta
+        </button>
+      </footer>
+    </section>
+  </div>
+}

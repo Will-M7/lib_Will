@@ -1,0 +1,138 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.pos-shell {
+  min-height: 100vh;
+  background: #f2f3f7;
+  color: #16182c;
+}
+.pos-topbar {
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 72px;
+  padding: 0.7rem clamp(1rem, 3vw, 2rem);
+  background: #14162d;
+  color: #fff;
+  box-shadow: 0 8px 30px #11122620;
+}
+.pos-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.pos-brand > span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #8b70ff, #6041dc);
+  font-size: 0.7rem;
+  font-weight: 900;
+}
+.pos-brand strong {
+  white-space: nowrap;
+}
+.pos-brand b {
+  margin-left: 0.3rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: 0.35rem;
+  background: #ffffff16;
+  color: #bfb2ff;
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+}
+.cash-context {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #ffffff16;
+  border-radius: 0.75rem;
+  background: #ffffff08;
+}
+.cash-context > i {
+  color: #8ee4b7;
+}
+.cash-context span,
+.operator-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cash-context small,
+.operator small {
+  color: #9da0b7;
+  font-size: 0.58rem;
+}
+.cash-context strong,
+.operator strong {
+  max-width: 180px;
+  overflow: hidden;
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.operator {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.operator-copy {
+  align-items: flex-end;
+  margin-right: 0.3rem;
+}
+.top-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid #ffffff18;
+  border-radius: 0.65rem;
+  background: #ffffff08;
+  color: #fff;
+  font-size: 0.62rem;
+}
+.top-action:hover {
+  background: #ffffff12;
+}
+@media (max-width: 800px) {
+  .pos-topbar {
+    grid-template-columns: 1fr auto;
+  }
+  .cash-context {
+    order: 3;
+    grid-column: 1/-1;
+    justify-content: center;
+    margin-top: 0.35rem;
+  }
+  .operator-copy {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .pos-brand strong {
+    font-size: 0.82rem;
+  }
+  .top-action span {
+    display: none;
+  }
+  .top-action {
+    width: 44px;
+    padding: 0;
+  }
+  .cash-context {
+    justify-content: flex-start;
+  }
+}

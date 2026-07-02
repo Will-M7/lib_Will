@@ -1,0 +1,133 @@
+<!-- inventario.html -->
+<section class="admin-page inventory-page">
+  <header class="page-heading">
+    <div>
+      <span>STOCK MULTITIENDA</span>
+      <h1>Inventario por tienda</h1>
+      <p>Consulta disponibilidad, reservas y niveles mínimos por producto.</p>
+    </div>
+
+    <button type="button" (click)="cargar()">
+      <i class="pi pi-refresh"></i>Actualizar
+    </button>
+  </header>
+
+  <div class="inventory-toolbar">
+    <div class="controls">
+      <label>
+        <i class="pi pi-search"></i>
+        <input
+          placeholder="Buscar producto, SKU o código..."
+          [value]="busqueda()"
+          (input)="busqueda.set($any($event.target).value)" />
+      </label>
+
+      <select [value]="tiendaId()" (change)="tiendaId.set($any($event.target).value)">
+        <option value="">Todas las tiendas</option>
+        @for (t of tiendas(); track t.id) {
+          <option [value]="t.id">{{ t.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="tabs">
+      @for (
+        i of [
+          { v: 'TODOS', l: 'Todos' },
+          { v: 'STOCK_BAJO', l: 'Stock bajo' },
+          { v: 'DISPONIBLE', l: 'Disponible' },
+          { v: 'SIN_STOCK', l: 'Sin stock' },
+          { v: 'INACTIVO', l: 'Inactivos' },
+        ];
+        track i.v
+      ) {
+        <button type="button" [class.active]="filtro() === i.v" (click)="filtro.set(i.v)">
+          {{ i.l }} <b>{{ contar(i.v) }}</b>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="inventory-grid">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="skeleton"><span></span><span></span></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="state">
+      <i class="pi pi-wifi"></i>
+      <h2>Inventario temporalmente fuera de línea</h2>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!filtrados().length) {
+    <div class="state">
+      <i class="pi pi-warehouse"></i>
+      <h2>No hay registros para estos filtros</h2>
+      <p>Selecciona otra tienda o cambia el estado de stock.</p>
+    </div>
+  } @else {
+    <div class="inventory-grid">
+      @for (i of filtrados(); track i.id || i.productoId + '-' + i.tiendaId) {
+        <article class="inventory-card">
+          <header>
+            <span><i class="pi pi-box"></i></span>
+
+            <div>
+              <small>PRODUCTO #{{ i.productoId }}</small>
+              <h2>{{ nombre(i) }}</h2>
+              <em>{{ i.sku || i.productoCodigo || 'Sin SKU' }}</em>
+            </div>
+
+            <b [class]="estado(i).toLowerCase().replace('_', '-')">{{ etiqueta(i) }}</b>
+          </header>
+
+          <div class="store">
+            <i class="pi pi-building"></i>
+            <strong>{{ tienda(i) }}</strong>
+          </div>
+
+          <div class="stock-grid">
+            <span><small>DISPONIBLE</small><b>{{ i.cantidadDisponible }}</b></span>
+            <span><small>RESERVADO</small><b>{{ i.cantidadReservada }}</b></span>
+            <span class="effective"><small>EFECTIVO</small><b>{{ i.disponibilidadEfectiva }}</b></span>
+            <span><small>MÍNIMO</small><b>{{ i.stockMinimo ?? '—' }}</b></span>
+          </div>
+
+          <footer>
+            <a [routerLink]="['/productos', i.productoId]" target="_blank">
+              <i class="pi pi-external-link"></i>Ver producto
+            </a>
+            <button type="button" (click)="ajuste.set(i)">
+              <i class="pi pi-sliders-h"></i>Ajustar stock
+            </button>
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (ajuste(); as i) {
+  <div class="backdrop" (click)="ajuste.set(null)">
+    <section class="info-modal" (click)="$event.stopPropagation()">
+      <button type="button" (click)="ajuste.set(null)"><i class="pi pi-times"></i></button>
+
+      <span><i class="pi pi-sliders-h"></i></span>
+
+      <h2>Ajuste de stock preparado</h2>
+      <p>
+        El ajuste de <strong>{{ nombre(i) }}</strong> en <strong>{{ tienda(i) }}</strong> está
+        preparado para una fase posterior.
+      </p>
+
+      <div>
+        <i class="pi pi-info-circle"></i>No se enviará ninguna operación hasta confirmar el contrato
+        de ajuste del backend.
+      </div>
+
+      <button type="button" class="close" (click)="ajuste.set(null)">Entendido</button>
+    </section>
+  </div>
+}

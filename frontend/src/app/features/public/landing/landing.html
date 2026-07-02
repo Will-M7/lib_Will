@@ -1,0 +1,132 @@
+<section class="landing-hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <span class="premium-label"><i class="pi pi-sparkles"></i> Libreria, papeleria y sistema web</span>
+    <h1><span>LibWill</span><br />utiles, libros y ventas digitales.</h1>
+    <p>Una experiencia multitienda para comprar, reservar y gestionar productos escolares, libros, papeleria, pagos, stock y delivery desde una plataforma moderna y profesional.</p>
+    <div class="hero-buttons">
+      <a routerLink="/catalogo" class="primary-action">Explorar catalogo <i class="pi pi-arrow-right"></i></a>
+      <a routerLink="/login" class="secondary-action"><i class="pi pi-user"></i> Iniciar sesion</a>
+    </div>
+    <div class="hero-proof">
+      <div><strong>Catalogo</strong><span>libros, cuadernos y oficina</span></div>
+      <div><strong>Multitienda</strong><span>inventario conectado</span></div>
+      <div><strong>Reserva online</strong><span>recoge a tu ritmo</span></div>
+    </div>
+  </div>
+
+  <aside class="hero-panel" aria-label="Resumen operativo LibWill">
+    <div class="panel-head">
+      <strong>Operacion LibWill</strong>
+      <span>Activo</span>
+    </div>
+    <div class="panel-row"><span>Productos escolares</span><b>En stock</b></div>
+    <div class="panel-row"><span>Carrito online</span><b>Disponible</b></div>
+    <div class="panel-row"><span>POS por tienda</span><b>Sincronizado</b></div>
+  </aside>
+</section>
+
+<section class="landing-section categories-section">
+  <header class="section-title">
+    <div>
+      <span>EXPLORA POR CATEGORIA</span>
+      <h2>Una tienda clara para estudiar, crear y trabajar.</h2>
+    </div>
+    <a routerLink="/catalogo">Ver catalogo completo <i class="pi pi-arrow-right"></i></a>
+  </header>
+  <div class="category-premium-grid">
+    @for (categoria of categorias(); track categoria.id; let index = $index) {
+      <a routerLink="/catalogo" [queryParams]="{categoria: categoria.id}" [class]="'category-premium tone-' + index">
+        <div class="category-number">0{{ index + 1 }}</div>
+        <i [class]="'pi ' + (categoria.icono || 'pi-tag')"></i>
+        <div>
+          <small>{{ categoria.descripcion }}</small>
+          <h3>{{ categoria.nombre }}</h3>
+          <span>Descubrir <i class="pi pi-arrow-up-right"></i></span>
+        </div>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="products-premium-section">
+  <div class="landing-section">
+    <header class="section-title">
+      <div>
+        <span>DESTACADOS LIBWILL</span>
+        <h2>Productos para clases, oficina y lectura diaria.</h2>
+      </div>
+      <a routerLink="/catalogo">Explorar todos <i class="pi pi-arrow-right"></i></a>
+    </header>
+    @if (catalogoOffline()) {
+      <div class="soft-notice"><i class="pi pi-wifi"></i> No pudimos conectar con el catalogo del backend.</div>
+    }
+    @if (cargandoProductos()) {
+      <div class="featured-grid">
+        @for (item of [1,2,3,4]; track item) {
+          <div class="product-skeleton"><div></div><span></span><span></span></div>
+        }
+      </div>
+    } @else if (productos().length) {
+      <div class="featured-grid">
+        @for (producto of productos(); track producto.id) {
+          <app-product-card [producto]="producto" (agregar)="carrito.agregar($event)" />
+        }
+      </div>
+    } @else {
+      <div class="empty-featured">
+        <i class="pi pi-book"></i>
+        <h3>La nueva coleccion esta en camino</h3>
+        <p>Pronto encontraras aqui nuestros productos destacados.</p>
+      </div>
+    }
+  </div>
+</section>
+
+<section id="beneficios" class="landing-section benefits-section">
+  <header class="section-title centered">
+    <div>
+      <span>LIBWILL TE ACOMPANA</span>
+      <h2>Comprar bien tambien debe sentirse ordenado.</h2>
+      <p>Una experiencia pensada para unir el mundo digital con la atencion cercana de cada tienda.</p>
+    </div>
+  </header>
+  <div class="benefits-grid">
+    @for (beneficio of beneficios; track beneficio.title) {
+      <article>
+        <span><i [class]="beneficio.icon"></i></span>
+        <h3>{{ beneficio.title }}</h3>
+        <p>{{ beneficio.text }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<section id="tiendas" class="multistore-premium">
+  <div class="store-map">
+    <div class="map-lines"></div>
+    <span class="location-point point-one"><i class="pi pi-map-marker"></i></span>
+    <span class="location-point point-two"><i class="pi pi-map-marker"></i></span>
+    <div class="store-status"><i class="pi pi-sync"></i><span><strong>Red LibWill conectada</strong>Stock y atencion por tienda</span></div>
+  </div>
+  <div class="store-copy">
+    <span class="premium-label">UNA EXPERIENCIA MULTITIENDA</span>
+    <h2>Mas cerca de ti,<br />donde estes.</h2>
+    <p>Consulta productos online, identifica donde estan disponibles y reserva para recoger. LibWill conecta cada tienda en una sola experiencia.</p>
+    <div class="example-stores">
+      <article><span>TC</span><div><strong>Tienda Central</strong><small>Catalogo completo · Atencion presencial</small></div><i class="pi pi-arrow-up-right"></i></article>
+      <article><span>TN</span><div><strong>Tienda Norte</strong><small>Reserva online · Recojo en tienda</small></div><i class="pi pi-arrow-up-right"></i></article>
+    </div>
+    <a routerLink="/catalogo" class="primary-action">Comprar ahora <i class="pi pi-arrow-right"></i></a>
+  </div>
+</section>
+
+<section class="closing-cta">
+  <span>LISTO PARA ENCONTRAR TU PROXIMA IDEA</span>
+  <h2>Tu historia empieza en LibWill.</h2>
+  <p>Explora productos seleccionados para leer, aprender, crear y vender mejor.</p>
+  <div>
+    <a routerLink="/catalogo" class="primary-action">Explorar catalogo</a>
+    <a routerLink="/login" class="secondary-action">Acceder a mi cuenta</a>
+  </div>
+</section>

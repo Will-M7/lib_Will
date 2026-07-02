@@ -1,0 +1,22 @@
+<article class="product-public-card">
+  <a class="product-media" [routerLink]="['/productos', producto().id]" [attr.aria-label]="'Ver ' + producto().nombre">
+    @if (producto().imagenUrl && !imageError()) {
+      <img [src]="producto().imagenUrl" [alt]="producto().nombre" (error)="imageError.set(true)" />
+    } @else {
+      <div class="cover-placeholder"><span>LIBWILL</span><i class="pi pi-book"></i><small>{{ producto().categoria || 'Selección editorial' }}</small></div>
+    }
+    <span class="availability" [class.out]="producto().disponible === false">
+      <i class="pi pi-circle-fill"></i>{{ producto().disponible === false ? 'Agotado' : 'Disponible' }}
+    </span>
+  </a>
+  <div class="product-public-content">
+    <small>{{ producto().categoria || 'Colección LibWill' }}</small>
+    <a [routerLink]="['/productos', producto().id]"><h3>{{ producto().nombre }}</h3></a>
+    <p>{{ producto().descripcion }}</p>
+    <div class="product-meta">
+      <div><strong>{{ producto().precio | currency:'PEN':'symbol':'1.2-2' }}</strong>@if(producto().stock !== undefined){<span>{{ producto().stock }} en stock</span>}</div>
+      <button type="button" (click)="agregar.emit(producto())" [disabled]="producto().disponible === false" aria-label="Agregar al carrito"><i class="pi pi-plus"></i></button>
+    </div>
+    <a class="detail-link" [routerLink]="['/productos', producto().id]">Ver detalle <i class="pi pi-arrow-up-right"></i></a>
+  </div>
+</article>

@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: tienda-service
+  datasource:
+    url: jdbc:mysql://${DB_HOST:mysql-tienda}:${DB_PORT:3306}/${DB_NAME:db_tiendas}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  sql:
+    init:
+      mode: never
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+
+server:
+  port: 8084
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+eureka:
+  instance:
+    hostname: tienda-service
+    prefer-ip-address: false
+    instance-id: ${spring.application.name}:${server.port}
+  client:
+    registry-fetch-interval-seconds: 10
+    service-url:
+      defaultZone: http://registry-server:7081/eureka
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: ${JWT_ISSUER:auth-service}
+
+internal:
+  api-key: ${INTERNAL_API_KEY}
+
+libwill:
+  security:
+    swagger-public: false
+    actuator-prometheus-public: false

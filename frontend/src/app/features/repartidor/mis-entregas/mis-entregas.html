@@ -1,0 +1,33 @@
+<section class="delivery-page">
+  <header class="delivery-head">
+    <div>
+      <span>HISTORIAL</span>
+      <h1>Mis entregas</h1>
+      <p>Consulta las entregas asignadas y revisa su estado de avance.</p>
+    </div>
+    <button type="button" class="ghost-action" (click)="cargar()"><i class="pi pi-refresh"></i> Actualizar</button>
+  </header>
+
+  @if (loading()) {
+    <div class="status-card loading"><i class="pi pi-spin pi-spinner"></i> Cargando entregas...</div>
+  }
+  @if (error()) {
+    <div class="status-card error-message"><i class="pi pi-exclamation-circle"></i>{{ error() }}</div>
+  }
+
+  <section class="delivery-card table-card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Venta</th><th>Estado</th><th>Direccion</th><th>Fecha</th></tr></thead>
+        <tbody>
+          @for (item of entregas(); track item.id) {
+            <tr><td>{{ item.id }}</td><td>{{ item.ventaId }}</td><td><span class="state-chip">{{ item.estado }}</span></td><td>{{ item.direccionEntrega }}</td><td>{{ item.fechaCreacion }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (!loading() && !entregas().length) {
+      <div class="empty-state compact"><span><i class="pi pi-inbox"></i></span><h2>No hay entregas registradas</h2><p>Cuando tengas pedidos asignados apareceran aqui.</p></div>
+    }
+  </section>
+</section>

@@ -1,0 +1,64 @@
+<div class="admin-shell">
+  @if (sidebarOpen()) {
+    <button
+      class="sidebar-backdrop"
+      type="button"
+      aria-label="Cerrar menú"
+      (click)="closeSidebar()"
+    ></button>
+  }
+  <aside class="admin-sidebar" [class.open]="sidebarOpen()">
+    <header>
+      <a routerLink="/admin" class="admin-brand" (click)="closeSidebar()"
+        ><span>LW</span>
+        <div><strong>LibWill</strong><small>ADMIN CONTROL</small></div></a
+      ><button type="button" (click)="closeSidebar()"><i class="pi pi-times"></i></button>
+    </header>
+    <div class="workspace-label">
+      <span>ESPACIO DE GESTIÓN</span><small>Operación multitienda</small>
+    </div>
+    <nav>
+      @for (item of items; track item.url) {
+        <a
+          [routerLink]="item.url"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact || false }"
+          (click)="closeSidebar()"
+          ><i [class]="item.icon"></i><span>{{ item.label }}</span>
+          @if (item.accent) {
+            <b></b>
+          }
+        </a>
+      }
+    </nav>
+    <footer>
+      <div class="sidebar-user">
+        <span>{{ initial }}</span>
+        <div>
+          <strong>{{ displayName }}</strong
+          ><small>{{ role }}</small>
+        </div>
+      </div>
+      <button type="button" (click)="logout()">
+        <i class="pi pi-sign-out"></i><span>Cerrar sesión</span>
+      </button>
+    </footer>
+  </aside>
+  <section class="admin-content">
+    <header class="admin-topbar">
+      <div>
+        <button class="sidebar-toggle" type="button" (click)="sidebarOpen.set(true)">
+          <i class="pi pi-bars"></i>
+        </button>
+        <div><small>LIBWILL ADMIN</small><strong>Centro de operaciones</strong></div>
+      </div>
+      <div class="topbar-actions">
+        <a routerLink="/" title="Ver tienda"
+          ><i class="pi pi-external-link"></i><span>Ver tienda</span></a
+        ><button type="button" title="Notificaciones"><i class="pi pi-bell"></i><b></b></button
+        ><span class="top-avatar">{{ initial }}</span>
+      </div>
+    </header>
+    <main><router-outlet /></main>
+  </section>
+</div>

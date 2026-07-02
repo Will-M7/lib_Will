@@ -1,0 +1,46 @@
+<section class="delivery-page">
+  <header class="delivery-head">
+    <div>
+      <span>CUENTA REPARTIDOR</span>
+      <h1>Perfil repartidor</h1>
+      <p>Revisa tus datos y cambia tu disponibilidad para recibir solicitudes.</p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="status-card loading"><i class="pi pi-spin pi-spinner"></i> Cargando perfil...</div>
+  }
+  @if (error()) {
+    <div class="status-card error-message"><i class="pi pi-exclamation-circle"></i>{{ error() }}</div>
+  }
+  @if (mensaje()) {
+    <div class="status-card success-message"><i class="pi pi-check-circle"></i>{{ mensaje() }}</div>
+  }
+
+  <section class="delivery-card profile-card">
+    @if (perfil()) {
+      <div class="profile-hero">
+        <span><i class="pi pi-user"></i></span>
+        <div>
+          <h2>{{ perfil()?.nombre }}</h2>
+          <p>{{ perfil()?.email }}</p>
+        </div>
+        <strong [class.off]="!perfil()?.disponible">{{ perfil()?.disponible ? 'Disponible' : 'No disponible' }}</strong>
+      </div>
+
+      <div class="info-grid">
+        <article><span>ID</span><strong>{{ perfil()?.id }}</strong></article>
+        <article><span>Nombre</span><strong>{{ perfil()?.nombre }}</strong></article>
+        <article><span>Email</span><strong>{{ perfil()?.email }}</strong></article>
+        <article><span>Telefono</span><strong>{{ perfil()?.telefono }}</strong></article>
+        <article><span>Estado</span><strong>{{ perfil()?.estado }}</strong></article>
+        <article><span>Disponible</span><strong>{{ perfil()?.disponible }}</strong></article>
+      </div>
+    }
+
+    <div class="step-actions profile-actions">
+      <button type="button" (click)="disponible(true)">Disponible</button>
+      <button type="button" class="danger" (click)="disponible(false)">No disponible</button>
+    </div>
+  </section>
+</section>

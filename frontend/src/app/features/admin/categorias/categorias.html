@@ -1,0 +1,220 @@
+<section class="admin-page categories-page">
+  <header class="admin-page-heading">
+    <div>
+      <span>ORGANIZACIÓN DEL CATÁLOGO</span>
+      <h1>Categorías</h1>
+      <p>Organiza productos en colecciones claras para la administración y la tienda pública.</p>
+    </div>
+
+    <button class="primary-button" type="button" (click)="abrirCrear()">
+      <i class="pi pi-plus"></i> Nueva categoría
+    </button>
+  </header>
+
+  @if (success()) {
+    <div class="admin-toast"><i class="pi pi-check-circle"></i>{{ success() }}</div>
+  }
+
+  <div class="category-controls">
+    <div class="filter-tabs">
+      @for (
+        item of [
+          { value: 'TODAS', label: 'Todas' },
+          { value: 'ACTIVAS', label: 'Activas' },
+          { value: 'INACTIVAS', label: 'Inactivas' },
+        ];
+        track item.value
+      ) {
+        <button type="button" [class.active]="filtro() === item.value" (click)="filtro.set(item.value)">
+          {{ item.label }} <span>{{ contar(item.value) }}</span>
+        </button>
+      }
+    </div>
+
+    <label class="admin-search">
+      <i class="pi pi-search"></i>
+      <input
+        type="search"
+        placeholder="Buscar categoría..."
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+    </label>
+  </div>
+
+  @if (loading()) {
+    <div class="category-grid">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="category-skeleton"><span></span><span></span><span></span></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="admin-state">
+      <span><i class="pi pi-wifi"></i></span>
+      <h2>Categorías temporalmente fuera de línea</h2>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargar()"><i class="pi pi-refresh"></i> Reintentar</button>
+    </div>
+  } @else if (!filtradas().length) {
+    <div class="admin-state">
+      <span><i class="pi pi-tags"></i></span>
+      <h2>No encontramos categorías</h2>
+      <p>Crea una categoría nueva o ajusta los filtros.</p>
+      <button type="button" (click)="abrirCrear()"><i class="pi pi-plus"></i> Nueva categoría</button>
+    </div>
+  } @else {
+    <div class="category-grid">
+      @for (categoria of filtradas(); track categoria.id) {
+        <article class="category-card">
+          <header>
+            <span><i class="pi pi-tag"></i></span>
+            <div>
+              <small>CATEGORÍA #{{ categoria.id }}</small>
+              <h2>{{ categoria.nombre }}</h2>
+            </div>
+            <b [class.inactive]="categoria.activo === false">
+              {{ categoria.activo === false ? 'INACTIVA' : 'ACTIVA' }}
+            </b>
+          </header>
+
+          <p>{{ categoria.descripcion || 'Sin descripción registrada.' }}</p>
+
+          <div class="category-meta">
+            <span>
+              <i class="pi pi-box"></i>
+              {{
+                categoria.cantidadProductos !== undefined
+                  ? categoria.cantidadProductos + ' productos'
+                  : 'Productos por consultar'
+              }}
+            </span>
+            <span [class.hidden-web]="categoria.visibleWeb === false">
+              <i [class]="categoria.visibleWeb === false ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+              {{ categoria.visibleWeb === false ? 'Oculta en web' : 'Visible en web' }}
+            </span>
+          </div>
+
+          <footer>
+            <button type="button" (click)="abrir(categoria, 'ver')">
+              <i class="pi pi-eye"></i> Ver
+            </button>
+            <button type="button" (click)="abrir(categoria, 'editar')">
+              <i class="pi pi-pencil"></i> Editar
+            </button>
+            <button class="danger" type="button" (click)="abrir(categoria, 'eliminar')">
+              <i class="pi pi-trash"></i> Eliminar
+            </button>
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (modal(); as mode) {
+  <div class="admin-modal-backdrop" (click)="cerrar()">
+    <section class="category-modal" (click)="$event.stopPropagation()">
+      <header>
+        <div>
+          <span>
+            {{
+              mode === 'crear'
+                ? 'NUEVA CATEGORÍA'
+                : mode === 'editar'
+                  ? 'EDITAR CATEGORÍA'
+                  : mode === 'ver'
+                    ? 'DETALLE DE CATEGORÍA'
+                    : 'ELIMINAR CATEGORÍA'
+            }}
+          </span>
+          <h2>{{ mode === 'crear' ? 'Crear categoría' : selected()?.nombre }}</h2>
+        </div>
+        <button type="button" (click)="cerrar()"><i class="pi pi-times"></i></button>
+      </header>
+
+      @if (mode === 'crear' || mode === 'editar') {
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+          <label>
+            Nombre *
+            <input formControlName="nombre" placeholder="Nombre de la categoría" />
+            @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+              <small>Usa un nombre entre 2 y 100 caracteres.</small>
+            }
+          </label>
+
+          <label>
+            Descripción
+            <textarea formControlName="descripcion" rows="4" placeholder="Describe esta categoría"></textarea>
+            @if (form.controls.descripcion.touched && form.controls.descripcion.invalid) {
+              <small>La descripción debe tener máximo 500 caracteres.</small>
+            }
+          </label>
+
+          <div class="switch-row">
+            <label>
+              <input type="checkbox" formControlName="activo" /><span></span>
+              <div>
+                <strong>Categoría activa</strong><small>Disponible para asociar productos</small>
+              </div>
+            </label>
+            <label>
+              <input type="checkbox" formControlName="visibleWeb" /><span></span>
+              <div>
+                <strong>Visible en web</strong><small>Puede mostrarse en la tienda pública</small>
+              </div>
+            </label>
+          </div>
+
+          @if (modalError()) {
+            <div class="modal-error"><i class="pi pi-exclamation-circle"></i>{{ modalError() }}</div>
+          }
+
+          <footer>
+            <button type="button" (click)="cerrar()">Cancelar</button>
+            <button class="save" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar categoría' }}
+            </button>
+          </footer>
+        </form>
+      }
+
+      @if (mode === 'ver' && selected(); as categoria) {
+        <div class="category-detail">
+          <span><i class="pi pi-tag"></i></span>
+          <h3>{{ categoria.nombre }}</h3>
+          <p>{{ categoria.descripcion || 'Sin descripción registrada.' }}</p>
+          <div>
+            <small>ESTADO</small>
+            <strong>{{ categoria.activo === false ? 'INACTIVA' : 'ACTIVA' }}</strong>
+            <small>VISIBILIDAD</small>
+            <strong>{{ categoria.visibleWeb === false ? 'OCULTA' : 'VISIBLE WEB' }}</strong>
+            <small>PRODUCTOS</small>
+            <strong>{{ categoria.cantidadProductos ?? 'Por consultar' }}</strong>
+          </div>
+        </div>
+      }
+
+      @if (mode === 'eliminar' && selected(); as categoria) {
+        <div class="delete-confirm">
+          <i class="pi pi-trash"></i>
+          <h3>¿Eliminar “{{ categoria.nombre }}”?</h3>
+          <p>
+            Si tiene productos asociados, el backend puede rechazar la operación. Ningún cambio
+            local se aplicará si falla.
+          </p>
+        </div>
+
+        @if (modalError()) {
+          <div class="modal-error"><i class="pi pi-exclamation-circle"></i>{{ modalError() }}</div>
+        }
+
+        <footer class="delete-footer">
+          <button type="button" (click)="cerrar()">Cancelar</button>
+          <button class="delete" type="button" (click)="confirmarEliminar()" [disabled]="saving()">
+            {{ saving() ? 'Eliminando...' : 'Eliminar categoría' }}
+          </button>
+        </footer>
+      }
+    </section>
+  </div>
+}

@@ -1,0 +1,25 @@
+name: libwill-catalogo-dev
+
+services:
+  mysql-catalogo-dev:
+    image: mysql:8.4
+    container_name: mysql-catalogo-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_catalogo
+      MYSQL_USER: libwill
+      MYSQL_PASSWORD: libwill
+    ports:
+      - "3311:3306"
+    volumes:
+      - mysql_catalogo_dev_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_catalogo_dev_data:
+    name: libwill-catalogo-dev_mysql_catalogo_dev_data

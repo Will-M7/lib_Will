@@ -1,0 +1,218 @@
+<section class="admin-page terminales-page">
+  <header class="page-heading">
+    <div>
+      <span>PUNTOS DE VENTA</span>
+      <h1>Terminales</h1>
+      <p>Configura los equipos operativos asociados a cada tienda LibWill.</p>
+    </div>
+    <button class="primary" type="button" (click)="abrirCrear()">
+      <i class="pi pi-plus"></i>Nueva terminal
+    </button>
+  </header>
+
+  @if (success()) {
+    <div class="toast"><i class="pi pi-check-circle"></i>{{ success() }}</div>
+  }
+
+  <div class="controls">
+    <label class="search">
+      <i class="pi pi-search"></i>
+      <input
+        placeholder="Buscar código o nombre..."
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+    </label>
+    <select [value]="tiendaId()" (change)="tiendaId.set($any($event.target).value)">
+      <option value="">Todas las tiendas</option>
+      @for (t of tiendas(); track t.id) {
+        <option [value]="t.id">{{ t.nombre }}</option>
+      }
+    </select>
+    <div class="tabs">
+      @for (
+        i of [
+          { v: 'TODAS', l: 'Todas' },
+          { v: 'ACTIVAS', l: 'Activas' },
+          { v: 'INACTIVAS', l: 'Inactivas' },
+        ];
+        track i.v
+      ) {
+        <button type="button" [class.active]="filtro() === i.v" (click)="filtro.set(i.v)">
+          {{ i.l }} <b>{{ contar(i.v) }}</b>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="terminal-grid">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="skeleton"><span></span><span></span></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="state">
+      <i class="pi pi-wifi"></i>
+      <h2>Terminales temporalmente fuera de línea</h2>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!filtradas().length) {
+    <div class="state">
+      <i class="pi pi-desktop"></i>
+      <h2>No encontramos terminales</h2>
+      <p>Crea una terminal o ajusta los filtros.</p>
+      <button type="button" (click)="abrirCrear()">Nueva terminal</button>
+    </div>
+  } @else {
+    <div class="terminal-grid">
+      @for (t of filtradas(); track t.id) {
+        <article class="terminal-card">
+          <header>
+            <span><i class="pi pi-desktop"></i></span>
+            <div>
+              <small>TERMINAL #{{ t.id }}</small>
+              <h2>{{ t.nombre }}</h2>
+              <em>{{ t.codigo || 'Sin código' }}</em>
+            </div>
+            <b [class.inactive]="t.activo === false">
+              {{ t.activo === false ? 'INACTIVA' : 'ACTIVA' }}
+            </b>
+          </header>
+
+          <div class="terminal-store">
+            <i class="pi pi-building"></i>
+            <span>
+              <small>TIENDA</small>
+              <strong>{{ t.tiendaNombre || tiendaNombre(t.tiendaId) }}</strong>
+            </span>
+          </div>
+
+          <div class="facts">
+            <span>
+              <small>ESTADO</small><b>{{ t.estado || 'OPERATIVA' }}</b>
+            </span>
+            <span>
+              <small>TIPO</small><b>{{ t.tipo || 'POS' }}</b>
+            </span>
+          </div>
+
+          <p>
+            <i class="pi pi-clock"></i>
+            {{
+              t.ultimaConexion
+                ? (t.ultimaConexion | date: 'dd/MM/yyyy HH:mm')
+                : 'Última conexión no informada'
+            }}
+          </p>
+
+          <footer>
+            <button type="button" (click)="abrir(t, 'ver')">Ver</button>
+            <button type="button" (click)="abrir(t, 'editar')">Editar</button>
+            <button class="danger" type="button" (click)="abrir(t, 'eliminar')">Eliminar</button>
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (modal(); as m) {
+  <div class="backdrop" (click)="cerrar()">
+    <section class="modal" (click)="$event.stopPropagation()">
+      <header>
+        <div>
+          <span>{{
+            m === 'crear'
+              ? 'NUEVA TERMINAL'
+              : m === 'editar'
+                ? 'EDITAR TERMINAL'
+                : m === 'ver'
+                  ? 'DETALLE DE TERMINAL'
+                  : 'ELIMINAR TERMINAL'
+          }}</span>
+          <h2>{{ m === 'crear' ? 'Crear terminal' : selected()?.nombre }}</h2>
+        </div>
+        <button type="button" (click)="cerrar()"><i class="pi pi-times"></i></button>
+      </header>
+
+      @if (m === 'crear' || m === 'editar') {
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+          <label>
+            Tienda *
+            <select formControlName="tiendaId">
+              <option value="">Selecciona una tienda</option>
+              @for (t of tiendas(); track t.id) {
+                <option [value]="t.id">{{ t.nombre }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="form-grid">
+            <label>Código *<input formControlName="codigo" placeholder="Ej. POS-01" /></label>
+            <label>Nombre<input formControlName="nombre" placeholder="Caja principal" /></label>
+            <label>Tipo<input formControlName="tipo" placeholder="POS" /></label>
+            <label class="wide">
+              Descripción<textarea formControlName="descripcion" rows="3"></textarea>
+            </label>
+          </div>
+
+          <label class="switch">
+            <input type="checkbox" formControlName="activo" /><span></span>
+            <div><b>Terminal activa</b><small>Disponible para operar</small></div>
+          </label>
+
+          @if (form.touched && form.invalid) {
+            <p class="form-error">Completa tienda y código antes de guardar.</p>
+          }
+          @if (modalError()) {
+            <p class="form-error">{{ modalError() }}</p>
+          }
+
+          <footer>
+            <button type="button" (click)="cerrar()">Cancelar</button>
+            <button class="save" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar terminal' }}
+            </button>
+          </footer>
+        </form>
+      }
+
+      @if (m === 'ver' && selected(); as t) {
+        <div class="detail">
+          <i class="pi pi-desktop"></i>
+          <h3>{{ t.nombre }}</h3>
+          <p>{{ t.descripcion || 'Sin descripción registrada.' }}</p>
+          <div>
+            <span>Código</span><b>{{ t.codigo || '—' }}</b>
+            <span>Tienda</span><b>{{ t.tiendaNombre || tiendaNombre(t.tiendaId) }}</b>
+            <span>Estado</span><b>{{ t.estado || '—' }}</b>
+          </div>
+        </div>
+      }
+
+      @if (m === 'eliminar' && selected(); as t) {
+        <div class="delete">
+          <i class="pi pi-trash"></i>
+          <h3>¿Eliminar “{{ t.nombre }}”?</h3>
+          <p>Si el backend requiere desactivación, mostrará un error sin alterar la lista.</p>
+        </div>
+        @if (modalError()) {
+          <p class="form-error">{{ modalError() }}</p>
+        }
+        <footer class="delete-footer">
+          <button type="button" (click)="cerrar()">Cancelar</button>
+          <button
+            class="danger-button"
+            type="button"
+            (click)="confirmarEliminar()"
+            [disabled]="saving()"
+          >
+            {{ saving() ? 'Eliminando...' : 'Eliminar terminal' }}
+          </button>
+        </footer>
+      }
+    </section>
+  </div>
+}

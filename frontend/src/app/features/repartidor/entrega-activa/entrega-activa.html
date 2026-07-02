@@ -1,0 +1,66 @@
+<section class="delivery-page active-delivery">
+  <header class="delivery-head">
+    <div>
+      <span>REPARTIDOR LIBWILL</span>
+      <h1>Entrega activa</h1>
+      <p>Gestiona el avance del pedido, confirma cada etapa y actualiza tu ubicacion.</p>
+    </div>
+    <button type="button" class="ghost-action" (click)="cargar()">
+      <i class="pi pi-refresh"></i> Actualizar
+    </button>
+  </header>
+
+  @if (loading()) {
+    <div class="status-card loading"><i class="pi pi-spin pi-spinner"></i> Cargando entrega...</div>
+  }
+  @if (error()) {
+    <div class="status-card error-message"><i class="pi pi-exclamation-circle"></i>{{ error() }}</div>
+  }
+  @if (mensaje()) {
+    <div class="status-card success-message"><i class="pi pi-check-circle"></i>{{ mensaje() }}</div>
+  }
+
+  <div class="delivery-grid">
+    <section class="delivery-card main-card">
+      @if (entrega()) {
+        <div class="active-summary">
+          <span class="state-pill">{{ entrega()?.estado }}</span>
+          <h2>Pedido #{{ entrega()?.id }}</h2>
+          <p>{{ entrega()?.direccionEntrega }}</p>
+        </div>
+
+        <div class="info-grid">
+          <article><span>ID</span><strong>{{ entrega()?.id }}</strong></article>
+          <article><span>Venta</span><strong>{{ entrega()?.ventaId }}</strong></article>
+          <article><span>Estado</span><strong>{{ entrega()?.estado }}</strong></article>
+          <article><span>Direccion</span><strong>{{ entrega()?.direccionEntrega }}</strong></article>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" (click)="cambiar('en-tienda')">En tienda</button>
+          <button type="button" (click)="cambiar('recogido')">Recogido</button>
+          <button type="button" (click)="cambiar('en-camino')">En camino</button>
+          <button type="button" (click)="cambiar('entregado')">Entregado</button>
+          <button type="button" class="danger" (click)="cambiar('fallido')">Fallido</button>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <span><i class="pi pi-map-marker"></i></span>
+          <h2>No tienes una entrega activa</h2>
+          <p>Cuando aceptes una solicitud, aparecera aqui para darle seguimiento.</p>
+        </div>
+      }
+    </section>
+
+    <aside class="delivery-card location-card">
+      <span>UBICACION</span>
+      <h2>Actualizar posicion</h2>
+      <p>Registra latitud y longitud para mantener informado el seguimiento del pedido.</p>
+      <form (ngSubmit)="actualizarUbicacion()">
+        <label>Latitud <input name="latitud" [(ngModel)]="latitud" placeholder="-12.0464" /></label>
+        <label>Longitud <input name="longitud" [(ngModel)]="longitud" placeholder="-77.0428" /></label>
+        <button type="submit"><i class="pi pi-send"></i> Actualizar ubicacion</button>
+      </form>
+    </aside>
+  </div>
+</section>

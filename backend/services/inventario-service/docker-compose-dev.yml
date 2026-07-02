@@ -1,0 +1,24 @@
+name: libwill-inventario-dev
+
+services:
+  mysql-inventario-dev:
+    image: mysql:8.4
+    container_name: mysql-inventario-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_inventario
+      MYSQL_USER: libwill
+      MYSQL_PASSWORD: libwill
+    ports:
+      - "3313:3306"
+    volumes:
+      - mysql_inventario_dev_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_inventario_dev_data:

@@ -1,0 +1,32 @@
+name: libwill-tienda-dev
+
+services:
+  mysql-tienda-dev:
+    image: mysql:8.4
+    container_name: mysql-tienda-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_tiendas
+      MYSQL_USER: libwill
+      MYSQL_PASSWORD: libwill
+      TZ: America/Lima
+    ports:
+      - "3312:3306"
+    volumes:
+      - mysql_tienda_dev_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - ms-dev-net
+
+volumes:
+  mysql_tienda_dev_data:
+
+networks:
+  ms-dev-net:
+    external: true
+    name: ms-dev-net

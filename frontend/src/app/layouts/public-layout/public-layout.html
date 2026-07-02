@@ -1,0 +1,29 @@
+<div class="public-shell">
+  <header class="public-header">
+    <a routerLink="/" class="brand" (click)="closeMenu()"><span>LW</span><div>LibWill<small>LIBRERÍA MULTITIENDA</small></div></a>
+    <button class="menu-toggle" type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Abrir menú"><i [class]="menuOpen() ? 'pi pi-times' : 'pi pi-bars'"></i></button>
+    <nav [class.open]="menuOpen()">
+      <a routerLink="/" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active" (click)="closeMenu()">Inicio</a>
+      <a routerLink="/catalogo" routerLinkActive="active" (click)="closeMenu()">Catálogo</a>
+      <a routerLink="/" fragment="beneficios" (click)="closeMenu()">Beneficios</a>
+      <a routerLink="/" fragment="tiendas" (click)="closeMenu()">Tiendas</a>
+      <a routerLink="/" fragment="contacto" (click)="closeMenu()">Contacto</a>
+      <a routerLink="/login" class="mobile-login" (click)="closeMenu()">Iniciar sesión</a>
+    </nav>
+    <div class="header-actions">
+      <a routerLink="/carrito" class="cart-link" aria-label="Abrir carrito"><i class="pi pi-shopping-bag"></i>@if(carrito.cantidadTotal()){<span>{{carrito.cantidadTotal()}}</span>}</a>
+      <a routerLink="/login" class="login-link">Iniciar sesión</a>
+      <a routerLink="/catalogo" class="buy-button">Comprar ahora <i class="pi pi-arrow-up-right"></i></a>
+    </div>
+  </header>
+  <main><router-outlet /></main>
+  <footer id="contacto" class="public-footer-pro">
+    <div class="footer-main">
+      <div class="footer-about"><a routerLink="/" class="brand"><span>LW</span><div>LibWill<small>LIBRERÍA MULTITIENDA</small></div></a><p>Historias, herramientas y tecnología para transformar ideas en posibilidades.</p><div class="socials"><a aria-label="Instagram"><i class="pi pi-instagram"></i></a><a aria-label="Facebook"><i class="pi pi-facebook"></i></a><a aria-label="Correo"><i class="pi pi-envelope"></i></a></div></div>
+      <div><strong>Explora</strong><a routerLink="/">Inicio</a><a routerLink="/catalogo">Catálogo</a><a routerLink="/carrito">Carrito</a></div>
+      <div><strong>Tu cuenta</strong><a routerLink="/login">Iniciar sesión</a><a routerLink="/cliente/compras">Mis compras</a><a routerLink="/cliente/comprobantes">Comprobantes</a></div>
+      <div><strong>Contacto</strong><span><i class="pi pi-map-marker"></i> Lima, Perú</span><span><i class="pi pi-envelope"></i> contacto&#64;libwill.pe</span><span><i class="pi pi-clock"></i> Lun–Sáb · 9:00–19:00</span></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 LibWill. Proyecto académico.</span><strong>Sistema distribuido para librería/papelería multitienda.</strong></div>
+  </footer>
+</div>

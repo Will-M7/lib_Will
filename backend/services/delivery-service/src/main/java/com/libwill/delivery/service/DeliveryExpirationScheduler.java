@@ -1,0 +1,2 @@
+package com.libwill.delivery.service; import lombok.RequiredArgsConstructor; import org.springframework.scheduling.annotation.Scheduled; import org.springframework.stereotype.Component;
+@Component @RequiredArgsConstructor public class DeliveryExpirationScheduler {private final SolicitudDeliveryService service;@Scheduled(fixedDelayString="${libwill.delivery.scheduler-interval-ms:60000}") public void expirar(){service.expirarVencidos();}}

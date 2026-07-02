@@ -1,0 +1,30 @@
+spring:
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:delivery_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+eureka:
+  client:
+    enabled: false
+jwt:
+  secret: 01234567890123456789012345678901
+  issuer: auth-service
+internal:
+  api-key: test-internal-key
+libwill:
+  delivery:
+    tarifa-base: 4.00
+    precio-por-km: 1.50
+    precio-minimo: 5.00
+    expiracion-minutos: 60
+    scheduler-interval-ms: 60000

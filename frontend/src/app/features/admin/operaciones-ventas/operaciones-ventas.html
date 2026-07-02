@@ -1,0 +1,160 @@
+<section class="admin-page operations-page">
+  <header class="operations-heading">
+    <div>
+      <span>Control interno de ventas</span>
+      <h1>Operaciones de ventas</h1>
+      <p>Supervisa el estado operativo, las compensaciones pendientes y el outbox de eventos.</p>
+    </div>
+
+    <button type="button" (click)="cargar()" [disabled]="loading()">
+      <i [class]="loading() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"></i>
+      Actualizar
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="notice error-message">
+      <i class="pi pi-exclamation-circle"></i>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (mensaje()) {
+    <div class="notice success-message">
+      <i class="pi pi-check-circle"></i>
+      <span>{{ mensaje() }}</span>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="operations-grid">
+      @for (item of [1, 2, 3]; track item) {
+        <div class="panel-skeleton">
+          <span></span>
+          <b></b>
+          <small></small>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="operations-grid">
+      <article class="status-panel">
+        <header>
+          <div>
+            <span>Estado operativo</span>
+            <h2>Resumen del servicio</h2>
+          </div>
+          <button type="button" (click)="cargar()" [disabled]="loading()">
+            <i class="pi pi-refresh"></i>
+            Actualizar
+          </button>
+        </header>
+
+        <div class="status-body">
+          <div class="status-icon">
+            <i class="pi pi-server"></i>
+          </div>
+          <div>
+            <small>Datos del monitor</small>
+            <strong>{{ estado() ? 'Servicio consultado' : 'Sin datos disponibles' }}</strong>
+            <span>El contenido bruto se conserva para diagnostico operativo.</span>
+          </div>
+        </div>
+
+        <pre>{{ estado()?.raw || estado() | json }}</pre>
+      </article>
+
+      <article class="table-panel">
+        <header>
+          <div>
+            <span>Compensaciones pendientes</span>
+            <h2>Reintentos de venta</h2>
+          </div>
+          <button type="button" (click)="reintentarCompensaciones()" [disabled]="actionLoading()">
+            <i [class]="actionLoading() ? 'pi pi-spin pi-spinner' : 'pi pi-history'"></i>
+            Reintentar elegibles
+          </button>
+        </header>
+
+        @if (!compensaciones().length) {
+          <div class="empty-panel">
+            <i class="pi pi-check-circle"></i>
+            <strong>Sin compensaciones pendientes</strong>
+            <span>Las ventas no requieren acciones de compensacion en este momento.</span>
+          </div>
+        } @else {
+          <div class="responsive-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Venta</th>
+                  <th>Estado</th>
+                  <th>Motivo</th>
+                  <th>Reintentos</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of compensaciones(); track item.id) {
+                  <tr>
+                    <td>#{{ item.id }}</td>
+                    <td>{{ item.ventaId }}</td>
+                    <td><b class="state warning">{{ item.estado }}</b></td>
+                    <td>{{ item.motivo }}</td>
+                    <td>{{ item.reintentos }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </article>
+
+      <article class="table-panel">
+        <header>
+          <div>
+            <span>Outbox</span>
+            <h2>Eventos pendientes</h2>
+          </div>
+          <button type="button" (click)="procesarOutbox()" [disabled]="actionLoading()">
+            <i [class]="actionLoading() ? 'pi pi-spin pi-spinner' : 'pi pi-send'"></i>
+            Procesar pendientes
+          </button>
+        </header>
+
+        @if (!outbox().length) {
+          <div class="empty-panel">
+            <i class="pi pi-inbox"></i>
+            <strong>Outbox sin pendientes</strong>
+            <span>No hay eventos esperando procesamiento.</span>
+          </div>
+        } @else {
+          <div class="responsive-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Aggregate</th>
+                  <th>Tipo</th>
+                  <th>Estado</th>
+                  <th>Reintentos</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of outbox(); track item.id) {
+                  <tr>
+                    <td>#{{ item.id }}</td>
+                    <td>{{ item.aggregateId }}</td>
+                    <td>{{ item.tipoEvento }}</td>
+                    <td><b class="state info">{{ item.estado }}</b></td>
+                    <td>{{ item.reintentos }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </article>
+    </div>
+  }
+</section>

@@ -1,0 +1,108 @@
+<section class="checkout-heading">
+  <div>
+    <span>COMPRA ONLINE</span>
+    <h1>Confirma tu seleccion.</h1>
+    <p>Revisa tus productos y crea la reserva online. El pago con voucher estara disponible en el siguiente paso.</p>
+  </div>
+  <div class="checkout-steps">
+    <span class="active"><b>1</b>Resumen</span><i class="pi pi-angle-right"></i>
+    <span><b>2</b>Voucher</span><i class="pi pi-angle-right"></i>
+    <span><b>3</b>Validacion</span>
+  </div>
+</section>
+
+<section class="checkout-shell">
+  @if (ventaCreada(); as venta) {
+    <div class="checkout-success">
+      <div class="success-ring"><i class="pi pi-check"></i></div>
+      <span>VENTA ONLINE CREADA</span>
+      <h2>Tu pedido ya tiene una historia.</h2>
+      <p>Registramos la venta <strong>#{{ venta.id }}</strong>. El siguiente paso sera adjuntar el voucher de pago.</p>
+      <div class="success-info">
+        <div><small>CANAL</small><strong>ONLINE</strong></div>
+        <div><small>COMPROBANTE</small><strong>BOLETA</strong></div>
+        <div><small>ESTADO</small><strong>{{ venta.estado || 'PENDIENTE' }}</strong></div>
+      </div>
+      <div class="success-actions">
+        <a [routerLink]="['/cliente/voucher', venta.id]">Subir voucher <i class="pi pi-arrow-right"></i></a>
+        <a routerLink="/cliente/compras">Ver mis compras</a>
+      </div>
+      <small class="phase-note"><i class="pi pi-info-circle"></i> La carga efectiva del voucher se implementara en la Fase 4.</small>
+    </div>
+  } @else if (!carrito.items().length) {
+    <div class="checkout-empty">
+      <span><i class="pi pi-shopping-bag"></i></span>
+      <h2>No hay productos para confirmar</h2>
+      <p>Tu carrito esta vacio. Explora el catalogo para comenzar una compra.</p>
+      <a routerLink="/catalogo">Ir al catalogo <i class="pi pi-arrow-right"></i></a>
+    </div>
+  } @else {
+    <div class="checkout-grid">
+      <div class="checkout-main">
+        <article class="checkout-card client-data">
+          <header>
+            <span><i class="pi pi-user"></i></span>
+            <div>
+              <small>DATOS DEL CLIENTE</small>
+              <h2>Quien realiza la compra</h2>
+            </div>
+          </header>
+          <div class="client-fields">
+            <div><small>NOMBRE / USUARIO</small><strong>{{ user?.nombre || user?.username || 'Cliente LibWill' }}</strong></div>
+            <div><small>CORREO</small><strong>{{ user?.email || 'No informado' }}</strong></div>
+            <div><small>CLIENTE ID</small><strong>{{ clienteId || 'No asociado' }}</strong></div>
+          </div>
+          @if (!clienteId) {
+            <div class="missing-client">
+              <i class="pi pi-exclamation-triangle"></i>
+              <span><strong>No se encontro cliente asociado al usuario.</strong>Inicia sesion con un cliente demo para confirmar la compra.</span>
+            </div>
+          }
+        </article>
+
+        <article class="checkout-card products-data">
+          <header>
+            <span><i class="pi pi-shopping-bag"></i></span>
+            <div>
+              <small>PRODUCTOS</small>
+              <h2>Tu seleccion</h2>
+            </div>
+            <a routerLink="/carrito">Editar carrito</a>
+          </header>
+          @for (item of carrito.items(); track item.producto.id) {
+            <div class="checkout-item">
+              <div class="item-icon"><i class="pi pi-book"></i></div>
+              <div>
+                <small>{{ item.producto.categoria || 'LIBWILL' }}</small>
+                <strong>{{ item.producto.nombre }}</strong>
+                <span>{{ item.cantidad }} x {{ item.producto.precio | currency: 'PEN' : 'symbol' : '1.2-2' }}</span>
+              </div>
+              <b>{{ item.producto.precio * item.cantidad | currency: 'PEN' : 'symbol' : '1.2-2' }}</b>
+            </div>
+          }
+        </article>
+      </div>
+
+      <aside class="order-summary">
+        <span>RESUMEN DE ORDEN</span>
+        <h2>Total de compra</h2>
+        <div><span>Productos ({{ carrito.cantidadTotal() }})</span><strong>{{ carrito.subtotal() | currency: 'PEN' : 'symbol' : '1.2-2' }}</strong></div>
+        <div><span>Tienda DEV</span><strong>#{{ tiendaId }}</strong></div>
+        <div><span>Metodo de pago</span><strong>{{ metodoPago }}</strong></div>
+        <div><span>Tipo comprobante</span><strong>BOLETA</strong></div>
+        <div class="order-total"><span>Total</span><strong>{{ carrito.subtotal() | currency: 'PEN' : 'symbol' : '1.2-2' }}</strong></div>
+        @if (error()) {
+          <div class="checkout-error"><i class="pi pi-exclamation-circle"></i>{{ error() }}</div>
+        }
+        <button type="button" (click)="confirmar()" [disabled]="loading() || !clienteId">
+          @if (loading()) {
+            <i class="pi pi-spin pi-spinner"></i> Creando venta...
+          } @else {
+            Confirmar compra <i class="pi pi-arrow-right"></i>
+          }
+        </button>
+        <p><i class="pi pi-shield"></i> La venta se registrara de forma segura mediante el Gateway LibWill.</p>
+      </aside>
+    </div>
+  }
+</section>

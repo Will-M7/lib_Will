@@ -1,0 +1,70 @@
+<section class="cart-hero">
+  <div>
+    <span>TU SELECCION</span>
+    <h1>Carrito de compras.</h1>
+    <p>Revisa tus productos antes de continuar. La disponibilidad final se validara por tienda.</p>
+  </div>
+</section>
+
+<section class="cart-shell">
+  @if (!carrito.items().length) {
+    <div class="empty-cart">
+      <span><i class="pi pi-shopping-bag"></i></span>
+      <h2>Tu carrito espera una gran idea</h2>
+      <p>Explora el catalogo y agrega libros, papeleria o materiales que te inspiren.</p>
+      <a routerLink="/catalogo">Explorar catalogo <i class="pi pi-arrow-right"></i></a>
+    </div>
+  } @else {
+    <div class="cart-grid">
+      <div class="cart-list">
+        <header>
+          <div>
+            <h2>Productos</h2>
+            <span>{{ carrito.cantidadTotal() }} {{ carrito.cantidadTotal() === 1 ? 'unidad' : 'unidades' }}</span>
+          </div>
+          <button type="button" (click)="carrito.vaciar()">Vaciar carrito</button>
+        </header>
+
+        @for (item of carrito.items(); track item.producto.id) {
+          <article class="cart-item">
+            <a [routerLink]="['/productos', item.producto.id]" class="cart-image">
+              @if(item.producto.imagenUrl){
+                <img [src]="item.producto.imagenUrl" [alt]="item.producto.nombre" />
+              }@else{
+                <div><small>LIBWILL</small><i class="pi pi-book"></i></div>
+              }
+            </a>
+
+            <div class="item-copy">
+              <small>{{ item.producto.categoria || 'Producto LibWill' }}</small>
+              <a [routerLink]="['/productos', item.producto.id]"><h3>{{ item.producto.nombre }}</h3></a>
+              @if(item.producto.sku){<span>SKU: {{ item.producto.sku }}</span>}
+              <button type="button" (click)="carrito.quitar(item.producto.id)"><i class="pi pi-trash"></i> Quitar</button>
+            </div>
+
+            <div class="quantity-control">
+              <button type="button" (click)="carrito.cambiarCantidad(item.producto.id,item.cantidad-1)">-</button>
+              <span>{{ item.cantidad }}</span>
+              <button type="button" (click)="carrito.cambiarCantidad(item.producto.id,item.cantidad+1)">+</button>
+            </div>
+
+            <strong class="item-total">{{ item.producto.precio * item.cantidad | currency:'PEN':'symbol':'1.2-2' }}</strong>
+          </article>
+        }
+
+        <a routerLink="/catalogo" class="continue-shopping"><i class="pi pi-arrow-left"></i> Continuar comprando</a>
+      </div>
+
+      <aside class="cart-summary">
+        <span>RESUMEN</span>
+        <h2>Tu compra</h2>
+        <div><span>Subtotal</span><strong>{{ carrito.subtotal() | currency:'PEN':'symbol':'1.2-2' }}</strong></div>
+        <div><span>Entrega</span><strong>Por definir</strong></div>
+        <div class="summary-total"><span>Total referencial</span><strong>{{ carrito.subtotal() | currency:'PEN':'symbol':'1.2-2' }}</strong></div>
+        <p><i class="pi pi-info-circle"></i> El stock y la modalidad de entrega se confirmaran en el siguiente paso.</p>
+        <a [routerLink]="continuarRuta" [queryParams]="continuarRuta === '/login' ? {returnUrl:'/cliente/checkout'} : null">Continuar compra <i class="pi pi-arrow-right"></i></a>
+        <div class="secure-note"><i class="pi pi-shield"></i><span><b>Experiencia segura</b>Tu seleccion esta guardada localmente.</span></div>
+      </aside>
+    </div>
+  }
+</section>

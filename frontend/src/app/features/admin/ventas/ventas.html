@@ -1,0 +1,162 @@
+<section class="admin-page sales-page">
+  <header class="admin-page-heading">
+    <div>
+      <span>Operacion comercial</span>
+      <h1>Ventas</h1>
+      <p>Consulta ventas fisicas y online registradas en LibWill con filtros rapidos.</p>
+    </div>
+
+    <button type="button" (click)="cargar()">
+      <i class="pi pi-refresh"></i>
+      Actualizar
+    </button>
+  </header>
+
+  <div class="sales-controls">
+    <label>
+      <i class="pi pi-search"></i>
+      <input
+        type="search"
+        placeholder="Buscar venta o cliente..."
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+    </label>
+
+    <select [value]="canal()" (change)="canal.set($any($event.target).value)">
+      <option value="TODOS">Todos los canales</option>
+      <option value="ONLINE">Online</option>
+      <option value="FISICA">Venta fisica</option>
+      <option value="POS">POS</option>
+    </select>
+
+    <select [value]="estado()" (change)="estado.set($any($event.target).value)">
+      <option value="TODOS">Todos los estados</option>
+      <option value="PENDIENTE">Pendiente</option>
+      <option value="COMPLETADA">Completada</option>
+      <option value="CANCELADA">Cancelada</option>
+    </select>
+  </div>
+
+  <div class="sales-summary">
+    <span><b>{{ filtradas().length }}</b> ventas encontradas</span>
+    <span>Total visible: <b>{{ totalVisible() | currency: 'PEN' : 'symbol' : '1.2-2' }}</b></span>
+  </div>
+
+  @if (loading()) {
+    <div class="sales-grid">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="sale-skeleton">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="admin-state">
+      <span><i class="pi pi-wifi"></i></span>
+      <h2>Ventas temporalmente fuera de linea</h2>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!filtradas().length) {
+    <div class="admin-state">
+      <span><i class="pi pi-receipt"></i></span>
+      <h2>No hay ventas para estos filtros</h2>
+      <p>Ajusta los criterios o espera nuevos movimientos.</p>
+    </div>
+  } @else {
+    <div class="sales-grid">
+      @for (venta of filtradas(); track venta.id) {
+        <article class="sale-card">
+          <header>
+            <span>
+              <i
+                [class]="
+                  venta.canalVenta?.toUpperCase() === 'ONLINE'
+                    ? 'pi pi-globe'
+                    : 'pi pi-shopping-bag'
+                "
+              ></i>
+            </span>
+            <div>
+              <small>Venta #{{ venta.id }}</small>
+              <h2>{{ venta.clienteNombre || 'Cliente no informado' }}</h2>
+            </div>
+            <b [class]="clase(venta.estado)">{{ venta.estado || 'PENDIENTE' }}</b>
+          </header>
+
+          <div class="sale-total">
+            <small>Total</small>
+            <strong>
+              {{
+                venta.total !== undefined
+                  ? (venta.total | currency: 'PEN' : 'symbol' : '1.2-2')
+                  : 'Por consultar'
+              }}
+            </strong>
+          </div>
+
+          <div class="sale-facts">
+            <span>
+              <i class="pi pi-calendar"></i>
+              {{ venta.fecha ? (venta.fecha | date: 'dd/MM/yyyy HH:mm') : 'Sin fecha' }}
+            </span>
+            <span>
+              <i class="pi pi-directions"></i>
+              {{ venta.canalVenta || 'Canal no informado' }}
+            </span>
+            <span>
+              <i class="pi pi-file"></i>
+              {{ venta.tipoComprobante || 'Sin comprobante' }}
+            </span>
+            <span>
+              <i class="pi pi-wallet"></i>
+              {{ venta.estadoPago || 'Pago pendiente' }}
+            </span>
+          </div>
+
+          <button type="button" (click)="selected.set(venta)">
+            Ver detalle <i class="pi pi-arrow-right"></i>
+          </button>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (selected(); as venta) {
+  <div class="sale-modal-backdrop" (click)="selected.set(null)">
+    <section class="sale-modal" (click)="$event.stopPropagation()">
+      <header>
+        <div>
+          <small>Detalle de venta</small>
+          <h2>Venta #{{ venta.id }}</h2>
+        </div>
+        <button type="button" (click)="selected.set(null)">
+          <i class="pi pi-times"></i>
+        </button>
+      </header>
+
+      <div>
+        <span>Cliente</span>
+        <strong>{{ venta.clienteNombre || 'No informado' }}</strong>
+        <span>Canal</span>
+        <strong>{{ venta.canalVenta || '—' }}</strong>
+        <span>Estado</span>
+        <strong>{{ venta.estado || 'PENDIENTE' }}</strong>
+        <span>Estado de pago</span>
+        <strong>{{ venta.estadoPago || 'PENDIENTE' }}</strong>
+        <span>Comprobante</span>
+        <strong>{{ venta.tipoComprobante || '—' }} {{ venta.numeroComprobante || '' }}</strong>
+        <span>Total</span>
+        <strong>
+          {{
+            venta.total !== undefined ? (venta.total | currency: 'PEN' : 'symbol' : '1.2-2') : '—'
+          }}
+        </strong>
+      </div>
+    </section>
+  </div>
+}

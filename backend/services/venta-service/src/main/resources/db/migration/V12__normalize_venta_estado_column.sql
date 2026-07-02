@@ -1,0 +1,2 @@
+ALTER TABLE ventas
+    MODIFY COLUMN estado VARCHAR(30) NOT NULL;

@@ -1,0 +1,79 @@
+<section class="auth-page">
+  <a routerLink="/" class="auth-brand">
+    <span>LW</span>
+    <div>LibWill<small>LIBRERIA MULTITIENDA</small></div>
+  </a>
+
+  <div class="auth-visual">
+    <div class="visual-grid"></div>
+    <span class="visual-label"><i class="pi pi-sparkles"></i> Tu espacio LibWill</span>
+    <h1>Continua<br />tu <em>historia.</em></h1>
+    <p>Compras, reservas, pagos y comprobantes conectados para una experiencia de libreria y papeleria moderna.</p>
+
+    <div class="visual-card main">
+      <small>CUENTA LIBWILL</small>
+      <i class="pi pi-book"></i>
+      <strong>Ideas, utiles y compras en un solo lugar</strong>
+    </div>
+
+    <div class="visual-card floating">
+      <i class="pi pi-check-circle"></i>
+      <span><b>Carrito listo</b>Continua donde lo dejaste</span>
+    </div>
+
+    <blockquote>
+      “Administrar una libreria no deberia ser complicado.”
+      <small>LibWill</small>
+    </blockquote>
+  </div>
+
+  <div class="auth-form-side">
+    <a routerLink="/" class="back-home"><i class="pi pi-arrow-left"></i> Volver al inicio</a>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <span class="form-kicker">BIENVENIDO DE NUEVO</span>
+      <h2>Iniciar sesion</h2>
+      <p class="form-subtitle">Ingresa tus credenciales para acceder a LibWill.</p>
+
+      <label for="username">Usuario o correo electronico</label>
+      <div class="auth-input" [class.invalid]="form.controls.username.touched && form.controls.username.invalid">
+        <i class="pi pi-envelope"></i>
+        <input id="username" formControlName="username" autocomplete="username" placeholder="usuario o tu@correo.com" />
+      </div>
+      @if(form.controls.username.touched && form.controls.username.invalid){
+        <small class="field-error">Ingresa tu usuario o correo.</small>
+      }
+
+      <label for="password">Contrasena</label>
+      <div class="auth-input" [class.invalid]="form.controls.password.touched && form.controls.password.invalid">
+        <i class="pi pi-lock"></i>
+        <input id="password" formControlName="password" [type]="mostrarPassword() ? 'text' : 'password'" autocomplete="current-password" placeholder="••••••••" />
+        <button type="button" (click)="mostrarPassword.set(!mostrarPassword())" [attr.aria-label]="mostrarPassword() ? 'Ocultar contrasena' : 'Mostrar contrasena'">
+          <i [class]="mostrarPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+        </button>
+      </div>
+      @if(form.controls.password.touched && form.controls.password.invalid){
+        <small class="field-error">Ingresa tu contrasena.</small>
+      }
+
+      @if(error()){
+        <div class="auth-error"><i class="pi pi-exclamation-circle"></i><span>{{error()}}</span></div>
+      }
+
+      <button class="submit-auth" type="submit" [disabled]="loading()">
+        @if(loading()){
+          <i class="pi pi-spin pi-spinner"></i> Validando acceso...
+        }@else{
+          Iniciar sesion <i class="pi pi-arrow-right"></i>
+        }
+      </button>
+
+      <div class="secure-access">
+        <i class="pi pi-shield"></i>
+        <span><b>Acceso protegido</b>Tu sesion se autentica mediante JWT.</span>
+      </div>
+
+      <a routerLink="/catalogo" class="guest-link">Continuar explorando sin iniciar sesion</a>
+    </form>
+  </div>
+</section>

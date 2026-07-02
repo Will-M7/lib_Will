@@ -1,0 +1,2 @@
+package com.libwill.delivery.client; import com.libwill.delivery.config.FeignRelayConfig; import com.libwill.delivery.dto.UsuarioResponse; import org.springframework.cloud.openfeign.FeignClient; import org.springframework.web.bind.annotation.*;
+@FeignClient(name="auth-service",contextId="deliveryAuthClient",configuration=FeignRelayConfig.class) public interface AuthClient {@PatchMapping("/api/auth/internal/usuarios/{usuarioId}/roles/repartidor") UsuarioResponse asignarRol(@PathVariable("usuarioId")Long usuarioId);}

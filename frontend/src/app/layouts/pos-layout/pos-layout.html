@@ -1,0 +1,29 @@
+<div class="pos-shell">
+  <header class="pos-topbar">
+    <a routerLink="/pos" class="pos-brand" aria-label="LibWill POS">
+      <span>LW</span><strong>LibWill <b>POS</b></strong>
+    </a>
+    <div class="cash-context">
+      <i class="pi pi-building"></i>
+      <span>
+        <small>{{ pos.contexto().tiendaNombre || 'Caja por seleccionar' }}</small>
+        <strong>{{ pos.contexto().terminalNombre || 'Terminal pendiente' }}</strong>
+      </span>
+    </div>
+    <div class="operator">
+      <span class="operator-copy"
+        ><strong>{{ displayName }}</strong
+        ><small>{{ roleLabel }}</small></span
+      >
+      @if (isAdmin) {
+        <a routerLink="/admin" class="top-action" title="Volver al panel admin"
+          ><i class="pi pi-th-large"></i><span>Admin</span></a
+        >
+      }
+      <button type="button" class="top-action" (click)="logout()" title="Cerrar sesión">
+        <i class="pi pi-sign-out"></i><span>Salir</span>
+      </button>
+    </div>
+  </header>
+  <main><router-outlet /></main>
+</div>

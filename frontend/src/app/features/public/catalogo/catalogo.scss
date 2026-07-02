@@ -1,0 +1,422 @@
+:host {
+  display: block;
+  color: #10233b;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(35, 200, 139, 0.12), transparent 26%),
+    radial-gradient(circle at 86% 2%, rgba(201, 160, 74, 0.12), transparent 22%),
+    linear-gradient(135deg, #fbf8f1, #ffffff 46%, #f1f7f4);
+}
+
+:host::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(22, 58, 97, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 58, 97, 0.026) 1px, transparent 1px);
+  background-size: 34px 34px;
+  pointer-events: none;
+}
+
+.catalog-header {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 430px;
+  padding: 7rem max(1.4rem, calc((100vw - 1200px) / 2)) 4.4rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.catalog-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    linear-gradient(90deg, rgba(251, 248, 241, 0.99) 0%, rgba(251, 248, 241, 0.94) 26%, rgba(251, 248, 241, 0.58) 52%, rgba(251, 248, 241, 0.12) 76%),
+    url('/assets/img/fondo.png') right center / min(72vw, 980px) auto no-repeat;
+}
+
+.catalog-header::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 110px;
+  z-index: -2;
+  background: linear-gradient(180deg, transparent, #fbf8f1);
+}
+
+.catalog-copy {
+  max-width: 720px;
+}
+
+.catalog-copy > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(201, 160, 74, 0.34);
+  border-radius: 0.65rem;
+  color: #735719;
+  background: rgba(255, 248, 228, 0.84);
+  box-shadow: 0 10px 24px rgba(201, 160, 74, 0.10);
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.catalog-copy > span::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #c9a04a;
+  box-shadow: 0 0 0 4px rgba(201, 160, 74, 0.16);
+}
+
+.catalog-header h1 {
+  max-width: 760px;
+  margin: 1rem 0 1rem;
+  color: #10233b;
+  font-size: clamp(3.35rem, 5.8vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+}
+
+.catalog-header p {
+  max-width: 650px;
+  color: #687688;
+  font-size: 0.96rem;
+  line-height: 1.75;
+}
+
+.catalog-stat {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 170px;
+  padding: 1.35rem 1.6rem;
+  border: 1px solid rgba(16, 35, 59, 0.12);
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 24px 70px rgba(25, 39, 56, 0.12);
+  backdrop-filter: blur(18px);
+}
+
+.catalog-stat i {
+  color: #148d67;
+}
+
+.catalog-stat strong {
+  margin: 0.3rem 0;
+  color: #10233b;
+  font-size: 2.3rem;
+  letter-spacing: -0.04em;
+}
+
+.catalog-stat span {
+  color: #687688;
+  font-size: 0.66rem;
+}
+
+.catalog-content {
+  max-width: 1200px;
+  margin: auto;
+  padding: 3rem 1.4rem 7rem;
+}
+
+.catalog-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 270px;
+  gap: 1rem;
+}
+
+.search-box,
+.category-select {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  min-height: 3.45rem;
+  padding: 0 1rem;
+  border: 1px solid rgba(16, 35, 59, 0.13);
+  border-radius: 0.78rem;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 14px 34px rgba(25, 39, 56, 0.08);
+  backdrop-filter: blur(14px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box:focus-within,
+.category-select:focus-within {
+  border-color: rgba(35, 200, 139, 0.60);
+  box-shadow: 0 0 0 3px rgba(35, 200, 139, 0.12), 0 14px 34px rgba(25, 39, 56, 0.08);
+}
+
+.search-box i,
+.category-select i {
+  color: #148d67;
+}
+
+.search-box input,
+.category-select select {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #10233b;
+  font-size: 0.8rem;
+}
+
+.search-box input::placeholder {
+  color: #9aa5b0;
+}
+
+.search-box kbd {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid rgba(16, 35, 59, 0.12);
+  border-radius: 0.35rem;
+  background: #f6f7f5;
+  color: #8b96a3;
+  font-size: 0.55rem;
+  white-space: nowrap;
+}
+
+.catalog-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  color: #687688;
+  font-size: 0.74rem;
+}
+
+.catalog-summary b {
+  color: #10233b;
+}
+
+.catalog-summary button {
+  border: 0;
+  background: none;
+  color: #148d67;
+  font-size: 0.7rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.catalog-grid app-product-card {
+  display: block;
+  min-width: 0;
+}
+
+.catalog-skeleton {
+  height: 430px;
+  padding: 0.7rem;
+  border: 1px solid rgba(16, 35, 59, 0.10);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 16px 36px rgba(25, 39, 56, 0.08);
+}
+
+.catalog-skeleton div {
+  height: 250px;
+  border-radius: 0.8rem;
+  background: linear-gradient(90deg, rgba(16, 35, 59, 0.05), rgba(16, 35, 59, 0.10), rgba(16, 35, 59, 0.05));
+  background-size: 200%;
+  animation: pulse 1.4s infinite;
+}
+
+.catalog-skeleton span {
+  display: block;
+  width: 75%;
+  height: 12px;
+  margin: 1.2rem 0.5rem;
+  border-radius: 10px;
+  background: rgba(16, 35, 59, 0.08);
+}
+
+.catalog-skeleton span:last-child {
+  width: 45%;
+  margin-top: 0.7rem;
+}
+
+.catalog-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6rem 1rem;
+  border: 1px dashed rgba(16, 35, 59, 0.18);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 16px 36px rgba(25, 39, 56, 0.06);
+}
+
+.catalog-state > span {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 1px solid rgba(35, 200, 139, 0.24);
+  border-radius: 0.85rem;
+  background: rgba(35, 200, 139, 0.10);
+  color: #148d67;
+  font-size: 1.5rem;
+}
+
+.catalog-state.error > span {
+  border-color: rgba(207, 82, 101, 0.22);
+  background: rgba(207, 82, 101, 0.08);
+  color: #bd4056;
+}
+
+.catalog-state h2 {
+  margin: 1rem 0 0.4rem;
+  color: #10233b;
+  font-size: 1.5rem;
+}
+
+.catalog-state p {
+  max-width: 520px;
+  color: #687688;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.catalog-state button {
+  margin-top: 1rem;
+  padding: 0.78rem 1rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: linear-gradient(135deg, #148d67, #27b8c8);
+  color: #fff;
+  font-weight: 850;
+  cursor: pointer;
+  box-shadow: 0 14px 30px rgba(35, 200, 139, 0.20);
+}
+
+.added-toast {
+  position: fixed;
+  z-index: 80;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 0.85rem;
+  background: #10233b;
+  color: #fff;
+  box-shadow: 0 20px 50px rgba(16, 35, 59, 0.28);
+}
+
+.added-toast > i:first-child {
+  color: #82ead0;
+  font-size: 1.3rem;
+}
+
+.added-toast span {
+  display: flex;
+  flex-direction: column;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 0.62rem;
+}
+
+.added-toast strong {
+  color: #fff;
+  font-size: 0.72rem;
+}
+
+@keyframes pulse {
+  to {
+    background-position: -200%;
+  }
+}
+
+@media (max-width: 1000px) {
+  .catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .catalog-header {
+    align-items: start;
+    flex-direction: column;
+    gap: 2rem;
+    min-height: auto;
+    padding-top: 4.5rem;
+  }
+
+  .catalog-header::before {
+    background:
+      linear-gradient(180deg, rgba(251, 248, 241, 0.99) 0%, rgba(251, 248, 241, 0.90) 48%, rgba(251, 248, 241, 0.10) 100%),
+      url('/assets/img/fondo.png') center bottom / 760px auto no-repeat;
+  }
+
+  .catalog-stat {
+    align-items: start;
+    width: min(260px, 100%);
+  }
+
+  .catalog-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .catalog-header {
+    padding: 3.5rem 1rem 15rem;
+  }
+
+  .catalog-header h1 {
+    font-size: clamp(3rem, 14vw, 3.7rem);
+  }
+
+  .catalog-content {
+    padding: 2.5rem 1rem 5rem;
+  }
+
+  .catalog-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-box kbd {
+    display: none;
+  }
+
+  .catalog-state {
+    padding: 4rem 1rem;
+  }
+
+  .catalog-stat {
+    width: 100%;
+  }
+
+  .search-box,
+  .category-select {
+    min-height: 3.25rem;
+  }
+
+  .added-toast {
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+  }
+}

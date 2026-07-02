@@ -1,0 +1,99 @@
+<!-- comprobantes.html -->
+<section class="admin-page receipts-page">
+  <header class="admin-page-heading">
+    <div>
+      <span>DOCUMENTOS INTERNOS DEV</span>
+      <h1>Comprobantes</h1>
+      <p>Consulta tickets, boletas y facturas generados por LibWill.</p>
+    </div>
+    <button type="button" (click)="cargar()"><i class="pi pi-refresh"></i> Actualizar</button>
+  </header>
+
+  <div class="receipt-toolbar">
+    <div class="receipt-controls">
+      <label>
+        <i class="pi pi-search"></i>
+        <input
+          type="search"
+          placeholder="Buscar número, venta o cliente..."
+          [value]="busqueda()"
+          (input)="busqueda.set($any($event.target).value)" />
+      </label>
+
+      <select [value]="tipo()" (change)="tipo.set($any($event.target).value)">
+        <option value="TODOS">Todos los tipos</option>
+        <option value="TICKET">Ticket</option>
+        <option value="BOLETA">Boleta</option>
+        <option value="FACTURA">Factura</option>
+      </select>
+    </div>
+
+    <div class="receipt-count">
+      <b>{{ filtrados().length }}</b> comprobantes encontrados
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="admin-receipt-grid">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="receipt-skeleton"><span></span><span></span><span></span></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="admin-state">
+      <span><i class="pi pi-wifi"></i></span>
+      <h2>Comprobantes temporalmente fuera de línea</h2>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (!filtrados().length) {
+    <div class="admin-state">
+      <span><i class="pi pi-file"></i></span>
+      <h2>No hay comprobantes disponibles</h2>
+      <p>Los documentos aparecerán después de aprobar los pagos correspondientes.</p>
+    </div>
+  } @else {
+    <div class="admin-receipt-grid">
+      @for (item of filtrados(); track item.id) {
+        <article class="admin-receipt-card">
+          <header>
+            <span><i class="pi pi-file"></i></span>
+            <div>
+              <small>{{ item.tipo || 'COMPROBANTE' }}</small>
+              <h2>{{ item.numero || 'Documento #' + item.id }}</h2>
+            </div>
+            <b>{{ item.estado || 'EMITIDO' }}</b>
+          </header>
+
+          <div class="receipt-amount">
+            <small>TOTAL</small>
+            <strong>{{
+              item.total !== undefined
+                ? (item.total | currency: 'PEN' : 'symbol' : '1.2-2')
+                : 'Por consultar'
+            }}</strong>
+          </div>
+
+          <div class="receipt-facts">
+            <span><i class="pi pi-receipt"></i>Venta #{{ item.ventaId || '—' }}</span>
+            <span><i class="pi pi-user"></i>{{ item.clienteNombre || 'Cliente no informado' }}</span>
+            <span>
+              <i class="pi pi-calendar"></i>
+              {{ item.fecha ? (item.fecha | date: 'dd/MM/yyyy HH:mm') : 'Sin fecha' }}
+            </span>
+          </div>
+
+          @if (item.url) {
+            <a [href]="item.url" target="_blank" rel="noopener">
+              Ver / descargar <i class="pi pi-download"></i>
+            </a>
+          } @else {
+            <span class="receipt-ready">
+              <i class="pi pi-check-circle"></i> Comprobante registrado
+            </span>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

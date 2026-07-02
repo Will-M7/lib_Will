@@ -1,0 +1,216 @@
+<section class="admin-page audit-page">
+  <header class="page-heading">
+    <div>
+      <span>Trazabilidad del sistema</span>
+      <h1>Auditoria</h1>
+      <p>Consulta acciones relevantes, usuarios, entidades y resultados registrados por LibWill.</p>
+    </div>
+
+    <button type="button" (click)="cargar()" [disabled]="loading()">
+      <i [class]="loading() ? 'pi pi-spin pi-spinner' : 'pi pi-refresh'"></i>
+      Actualizar
+    </button>
+  </header>
+
+  <div class="filters">
+    <label class="search">
+      <i class="pi pi-search"></i>
+      <input
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)"
+        placeholder="Usuario, accion, modulo o entidad"
+      />
+    </label>
+
+    <label>
+      <span>Modulo</span>
+      <select [(ngModel)]="modulo" (ngModelChange)="cargar()">
+        <option value="">Todos</option>
+        @for (item of modulos(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Accion</span>
+      <select [(ngModel)]="accion" (ngModelChange)="cargar()">
+        <option value="">Todas</option>
+        @for (item of acciones(); track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Desde</span>
+      <input type="date" [(ngModel)]="desde" />
+    </label>
+
+    <label>
+      <span>Hasta</span>
+      <input type="date" [(ngModel)]="hasta" />
+    </label>
+
+    <button type="button" class="apply" (click)="cargar()">
+      <i class="pi pi-filter"></i>
+      Aplicar
+    </button>
+
+    <button type="button" class="clear" (click)="limpiar()">
+      <i class="pi pi-times"></i>
+      Limpiar
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="error-state">
+      <i class="pi pi-shield"></i>
+      <strong>Auditoria no disponible</strong>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else if (loading()) {
+    <div class="audit-list">
+      @for (item of [1, 2, 3, 4, 5]; track item) {
+        <div class="audit-row skeleton"></div>
+      }
+    </div>
+  } @else if (!filtrados().length) {
+    <div class="empty-state">
+      <i class="pi pi-search"></i>
+      <strong>Sin registros</strong>
+      <p>No hay acciones que coincidan con los filtros seleccionados.</p>
+      <button type="button" (click)="limpiar()">Limpiar filtros</button>
+    </div>
+  } @else {
+    <div class="list-heading">
+      <span>{{ filtrados().length }} registros visibles</span>
+      <small>Selecciona un evento para revisar sus metadatos.</small>
+    </div>
+
+    <div class="audit-list">
+      @for (item of filtrados(); track item.id) {
+        <article class="audit-row" (click)="abrir(item)" (keydown.enter)="abrir(item)" tabindex="0">
+          <time>
+            <span>{{ item.fecha | date: 'dd MMM' }}</span>
+            <small>{{ item.fecha | date: 'HH:mm:ss' }}</small>
+          </time>
+
+          <span class="action-icon">
+            <i
+              [class]="
+                item.accion.includes('DELETE') || item.accion.includes('ELIMIN')
+                  ? 'pi pi-trash'
+                  : item.accion.includes('CREATE') || item.accion.includes('CREAR')
+                    ? 'pi pi-plus'
+                    : 'pi pi-pencil'
+              "
+            ></i>
+          </span>
+
+          <div class="event">
+            <span>{{ item.modulo }}</span>
+            <strong>{{ item.accion.replace('_', ' ') }}</strong>
+            <small>{{ item.descripcion || 'Accion registrada por el sistema.' }}</small>
+          </div>
+
+          <div class="user">
+            <small>USUARIO</small>
+            <strong>{{ usuario(item) }}</strong>
+            <span>{{ item.rol || 'Rol no informado' }}</span>
+          </div>
+
+          <div class="entity">
+            <small>ENTIDAD</small>
+            <strong>{{ item.entidad || '—' }}</strong>
+            <span>{{ item.entidadId ? '#' + item.entidadId : 'Sin ID' }}</span>
+          </div>
+
+          <b [class]="'result ' + claseResultado(item.resultado)">
+            {{ item.resultado || 'INFORMACION' }}
+          </b>
+
+          <button type="button" aria-label="Ver detalle">
+            <i class="pi pi-angle-right"></i>
+          </button>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (detalle(); as item) {
+  <div class="backdrop" (click)="cerrar()" role="presentation">
+    <section
+      class="modal"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Detalle de auditoria"
+    >
+      <header>
+        <div>
+          <span>Registro #{{ item.id }}</span>
+          <h2>{{ item.accion.replace('_', ' ') }}</h2>
+        </div>
+
+        <button type="button" (click)="cerrar()" aria-label="Cerrar">
+          <i class="pi pi-times"></i>
+        </button>
+      </header>
+
+      <div class="detail-grid">
+        <span>
+          <small>Fecha</small>
+          <strong>{{ item.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</strong>
+        </span>
+
+        <span>
+          <small>Resultado</small>
+          <b [class]="'result ' + claseResultado(item.resultado)">
+            {{ item.resultado || 'INFORMACION' }}
+          </b>
+        </span>
+
+        <span>
+          <small>Usuario</small>
+          <strong>{{ usuario(item) }}</strong>
+        </span>
+
+        <span>
+          <small>Rol</small>
+          <strong>{{ item.rol || '—' }}</strong>
+        </span>
+
+        <span>
+          <small>Modulo</small>
+          <strong>{{ item.modulo }}</strong>
+        </span>
+
+        <span>
+          <small>Entidad</small>
+          <strong>{{ item.entidad || '—' }} {{ item.entidadId ? '#' + item.entidadId : '' }}</strong>
+        </span>
+
+        <span>
+          <small>Direccion IP</small>
+          <strong>{{ item.ip || 'No informada' }}</strong>
+        </span>
+      </div>
+
+      <div class="description">
+        <small>Descripcion</small>
+        <p>{{ item.descripcion || 'Sin descripcion adicional.' }}</p>
+      </div>
+
+      <div class="metadata">
+        <header>
+          <small>Metadata</small>
+          <span>Datos defensivos del evento</span>
+        </header>
+        <pre>{{ item.metadata ? (item.metadata | json) : 'Sin metadata disponible.' }}</pre>
+      </div>
+    </section>
+  </div>
+}

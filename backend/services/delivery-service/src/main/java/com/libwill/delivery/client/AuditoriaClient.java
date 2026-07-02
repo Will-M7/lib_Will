@@ -1,0 +1,2 @@
+package com.libwill.delivery.client; import com.libwill.delivery.config.FeignRelayConfig; import com.libwill.delivery.dto.AuditoriaEventoRequest; import org.springframework.cloud.openfeign.FeignClient; import org.springframework.web.bind.annotation.*;
+@FeignClient(name="auditoria-service",contextId="deliveryAuditoriaClient",configuration=FeignRelayConfig.class) public interface AuditoriaClient {@PostMapping("/api/auditoria/eventos") void registrar(@RequestBody AuditoriaEventoRequest request);}

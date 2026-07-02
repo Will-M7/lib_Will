@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: gateway
+  config:
+    import: "optional:"
+  cloud:
+    config:
+      enabled: false
+    discovery:
+      enabled: false
+    gateway:
+      server:
+        webflux:
+          routes: []
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+jwt:
+  secret: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  issuer: auth-service
+
+libwill:
+  security:
+    public-catalog-routes: false
+    public-client-routes: false
+    public-inventory-routes: false
+    public-sale-routes: false
+    swagger-public: false
+    actuator-prometheus-public: false
+
+server:
+  port: 0

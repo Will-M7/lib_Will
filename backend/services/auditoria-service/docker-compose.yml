@@ -1,0 +1,26 @@
+name: libwill-auditoria
+
+services:
+  auditoria-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: auditoria-service
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      CONFIG_SERVER_URL: http://config-server:7071
+      DB_HOST: mysql-auditoria
+      DB_PORT: 3306
+      DB_NAME: db_auditoria
+      DB_USERNAME: libwill
+      DB_PASSWORD: libwill
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "8089:8089"
+    networks:
+      - ms-net
+
+networks:
+  ms-net:
+    external: true

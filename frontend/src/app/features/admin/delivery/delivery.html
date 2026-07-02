@@ -1,0 +1,138 @@
+<section class="admin-page delivery-page">
+  <header class="admin-page-heading">
+    <div>
+      <span>GESTIÓN DE ENTREGAS</span>
+      <h1>Delivery</h1>
+      <p>Consulta solicitudes de reparto, revisa el seguimiento de ventas y administra aprobaciones del equipo delivery.</p>
+    </div>
+
+    <button class="refresh-button" type="button" (click)="cargar()">
+      <i class="pi pi-refresh"></i> Actualizar
+    </button>
+  </header>
+
+  <div class="status-stack">
+    <p *ngIf="loading()" class="loading-message">
+      <i class="pi pi-spin pi-spinner"></i> Cargando delivery...
+    </p>
+
+    <p *ngIf="error()" class="error-message">
+      <i class="pi pi-exclamation-circle"></i> {{ error() }}
+    </p>
+
+    <p *ngIf="mensaje()" class="success-message">
+      <i class="pi pi-check-circle"></i> {{ mensaje() }}
+    </p>
+  </div>
+
+  <section class="delivery-panel tracking-panel">
+    <div class="panel-copy">
+      <span>SEGUIMIENTO</span>
+      <h2>Buscar venta</h2>
+      <p>Consulta el estado de entrega asociado a una venta registrada en LibWill.</p>
+    </div>
+
+    <form class="tracking-form" (ngSubmit)="buscarSeguimiento()">
+      <label>
+        Venta ID
+        <input name="ventaId" [(ngModel)]="ventaId" placeholder="Ejemplo: 1001" />
+      </label>
+
+      <button type="submit">
+        <i class="pi pi-search"></i> Buscar seguimiento
+      </button>
+    </form>
+  </section>
+
+  @if (seguimiento()) {
+    <section class="delivery-panel tracking-result">
+      <div class="panel-copy">
+        <span>DETALLE DE ENTREGA</span>
+        <h2>Seguimiento encontrado</h2>
+      </div>
+
+      <table>
+        <tr>
+          <th>Venta</th>
+          <td>{{ seguimiento()?.ventaId }}</td>
+        </tr>
+        <tr>
+          <th>Solicitud</th>
+          <td>{{ seguimiento()?.solicitudId }}</td>
+        </tr>
+        <tr>
+          <th>Estado</th>
+          <td>
+            <b class="state-pill">{{ seguimiento()?.estado }}</b>
+          </td>
+        </tr>
+        <tr>
+          <th>Repartidor</th>
+          <td>{{ seguimiento()?.repartidorNombre || 'Sin asignar' }}</td>
+        </tr>
+        <tr>
+          <th>Vehículo</th>
+          <td>{{ seguimiento()?.tipoVehiculo || '-' }} {{ seguimiento()?.placa || '' }}</td>
+        </tr>
+        <tr>
+          <th>Ubicación</th>
+          <td>{{ seguimiento()?.latitud || '-' }}, {{ seguimiento()?.longitud || '-' }}</td>
+        </tr>
+      </table>
+    </section>
+  }
+
+  <section class="delivery-panel requests-panel">
+    <div class="requests-heading">
+      <div class="panel-copy">
+        <span>SOLICITUDES</span>
+        <h2>Solicitudes repartidor/admin</h2>
+        <p>Revisa las solicitudes registradas y decide si corresponde aprobarlas o rechazarlas.</p>
+      </div>
+
+      <label class="reject-reason">
+        Motivo rechazo
+        <input name="motivoRechazo" [(ngModel)]="motivoRechazo" />
+      </label>
+    </div>
+
+    <div class="table-shell">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Usuario</th>
+            <th>Estado</th>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (item of solicitudes(); track item.id) {
+            <tr>
+              <td>{{ item.id }}</td>
+              <td>{{ item.usuarioId || '-' }}</td>
+              <td>
+                <b class="state-pill">{{ item.estado }}</b>
+              </td>
+              <td>{{ item.clienteNombre || item.repartidorNombre || '-' }}</td>
+              <td>{{ item.telefonoReceptor || '-' }}</td>
+              <td>
+                <div class="action-buttons">
+                  <button class="approve" type="button" (click)="aprobar(item.id)">
+                    <i class="pi pi-check"></i> Aprobar
+                  </button>
+                  <button class="reject" type="button" (click)="rechazar(item.id)">
+                    <i class="pi pi-times"></i> Rechazar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

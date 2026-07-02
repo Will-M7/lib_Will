@@ -1,0 +1,3 @@
+ALTER TABLE ventas
+    MODIFY COLUMN cliente_id BIGINT NULL;
+

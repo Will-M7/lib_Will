@@ -1,0 +1,78 @@
+<section class="detail-shell">
+  <nav class="breadcrumb">
+    <a routerLink="/">Inicio</a>
+    <i class="pi pi-angle-right"></i>
+    <a routerLink="/catalogo">Catalogo</a>
+    <i class="pi pi-angle-right"></i>
+    <span>{{ producto()?.nombre || 'Producto' }}</span>
+  </nav>
+
+  @if (cargando()) {
+    <div class="detail-loading">
+      <div class="media-skeleton"></div>
+      <div class="copy-skeleton"><span></span><span></span><span></span><span></span></div>
+    </div>
+  } @else if (error() || !producto()) {
+    <div class="detail-error">
+      <span><i class="pi pi-box"></i></span>
+      <h1>No encontramos este producto</h1>
+      <p>Puede que ya no este disponible o el catalogo no este conectado en este momento.</p>
+      <a routerLink="/catalogo"><i class="pi pi-arrow-left"></i> Volver al catalogo</a>
+    </div>
+  } @else {
+    <div class="detail-grid">
+      <div class="detail-media">
+        @if (producto()!.imagenUrl && !imageError()) {
+          <img [src]="producto()!.imagenUrl" [alt]="producto()!.nombre" (error)="imageError.set(true)" />
+        } @else {
+          <div class="detail-placeholder">
+            <small>COLECCION LIBWILL</small>
+            <i class="pi pi-book"></i>
+            <span>{{ producto()!.categoria || 'Producto seleccionado' }}</span>
+          </div>
+        }
+        <div class="media-note">
+          <i class="pi pi-shield"></i>
+          <span><strong>Compra protegida</strong>Reserva y validacion desde LibWill</span>
+        </div>
+      </div>
+
+      <div class="detail-copy">
+        <span class="detail-category">{{ producto()!.categoria || 'CATALOGO LIBWILL' }}</span>
+        <h1>{{ producto()!.nombre }}</h1>
+        <div class="detail-price">{{ producto()!.precio | currency:'PEN':'symbol':'1.2-2' }}</div>
+        <p>{{ producto()!.descripcion }}</p>
+
+        <div class="product-facts">
+          <div>
+            <span><i class="pi pi-circle-fill" [class.out]="producto()!.disponible === false"></i>Disponibilidad</span>
+            <strong>{{ producto()!.disponible === false ? 'Agotado' : 'Disponible' }}</strong>
+          </div>
+          @if(producto()!.stock !== undefined){
+            <div><span><i class="pi pi-box"></i>Stock referencial</span><strong>{{ producto()!.stock }} unidades</strong></div>
+          }
+          @if(producto()!.sku){
+            <div><span><i class="pi pi-barcode"></i>SKU / codigo</span><strong>{{ producto()!.sku }}</strong></div>
+          }
+        </div>
+
+        <div class="detail-actions">
+          <button type="button" (click)="agregar()" [disabled]="producto()!.disponible === false"><i class="pi pi-shopping-bag"></i> Agregar al carrito</button>
+          <a routerLink="/catalogo"><i class="pi pi-arrow-left"></i> Volver</a>
+        </div>
+
+        <div class="store-promise">
+          <i class="pi pi-building"></i>
+          <div>
+            <strong>Disponibilidad multitienda</strong>
+            <p>La disponibilidad final por local se confirmara antes de completar la compra.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>
+
+@if(agregado()){
+  <a routerLink="/carrito" class="detail-toast"><i class="pi pi-check-circle"></i> Agregado · Ver carrito <i class="pi pi-arrow-right"></i></a>
+}

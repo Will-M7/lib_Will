@@ -1,0 +1,265 @@
+<section class="admin-page products-page">
+  <header class="admin-page-heading">
+    <div>
+      <span>GESTIÓN DE CATÁLOGO</span>
+      <h1>Productos</h1>
+      <p>Administra la información comercial y visibilidad del catálogo LibWill.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="abrirCrear()">
+      <i class="pi pi-plus"></i> Nuevo producto
+    </button>
+  </header>
+
+  @if (success()) {
+    <div class="admin-toast"><i class="pi pi-check-circle"></i>{{ success() }}</div>
+  }
+
+  <div class="product-controls">
+    <div class="filter-tabs">
+      @for (item of filtros; track item.value) {
+        <button
+          type="button"
+          [class.active]="filtro() === item.value"
+          (click)="filtro.set(item.value)"
+        >
+          {{ item.label }} <span>{{ contar(item.value) }}</span>
+        </button>
+      }
+    </div>
+
+    <label class="admin-search"
+      ><i class="pi pi-search"></i
+      ><input
+        type="search"
+        placeholder="Buscar nombre, SKU o categoría..."
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+    /></label>
+  </div>
+
+  @if (loading()) {
+    <div class="product-admin-grid">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="product-skeleton"><span></span><span></span><span></span></div>
+      }
+    </div>
+  } @else if (error()) {
+    <div class="admin-state error">
+      <span><i class="pi pi-wifi"></i></span>
+      <h2>Productos temporalmente fuera de línea</h2>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargar()"><i class="pi pi-refresh"></i> Reintentar</button>
+    </div>
+  } @else if (!filtrados().length) {
+    <div class="admin-state">
+      <span><i class="pi pi-box"></i></span>
+      <h2>No encontramos productos</h2>
+      <p>Crea un producto nuevo o ajusta los filtros seleccionados.</p>
+      <button type="button" (click)="abrirCrear()">
+        <i class="pi pi-plus"></i> Nuevo producto
+      </button>
+    </div>
+  } @else {
+    <div class="product-admin-grid">
+      @for (producto of filtrados(); track producto.id) {
+        <article class="admin-product-card">
+          <header>
+            <div class="product-thumb">
+              @if (producto.imagenUrl) {
+                <img [src]="producto.imagenUrl" [alt]="producto.nombre" />
+              } @else {
+                <i class="pi pi-box"></i>
+              }
+            </div>
+            <div>
+              <small>PRODUCTO #{{ producto.id }}</small>
+              <h2>{{ producto.nombre }}</h2>
+              <span>{{ producto.sku || 'Sin SKU' }}</span>
+            </div>
+            <b [class.inactive]="producto.activo === false">{{
+              producto.activo === false ? 'INACTIVO' : 'ACTIVO'
+            }}</b>
+          </header>
+
+          <div class="product-price">
+            <div>
+              <small>PRECIO</small
+              ><strong>{{ producto.precio | currency: 'PEN' : 'symbol' : '1.2-2' }}</strong>
+            </div>
+            <span [class.hidden-web]="producto.visibleWeb === false"
+              ><i [class]="producto.visibleWeb === false ? 'pi pi-eye-slash' : 'pi pi-eye'"></i
+              >{{ producto.visibleWeb === false ? 'Oculto web' : 'Visible web' }}</span
+            >
+          </div>
+
+          <div class="product-facts">
+            <span
+              ><i class="pi pi-tag"></i
+              >{{ producto.categoria || categoriaNombre(producto.categoriaId) }}</span
+            ><span
+              ><i class="pi pi-box"></i
+              >{{
+                producto.stock !== undefined ? producto.stock + ' en stock' : 'Stock no informado'
+              }}</span
+            ><span
+              ><i class="pi pi-circle-fill"></i
+              >{{ producto.disponible === false ? 'No disponible' : 'Disponible' }}</span
+            >
+          </div>
+
+          <footer>
+            <button type="button" (click)="abrir(producto, 'ver')">
+              <i class="pi pi-eye"></i> Ver</button
+            ><button type="button" (click)="abrir(producto, 'editar')">
+              <i class="pi pi-pencil"></i> Editar</button
+            ><button class="danger" type="button" (click)="abrir(producto, 'eliminar')">
+              <i class="pi pi-trash"></i> Eliminar
+            </button>
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (modal(); as mode) {
+  <div class="admin-modal-backdrop" (click)="cerrar()">
+    <section class="product-modal" (click)="$event.stopPropagation()">
+      <header>
+        <div>
+          <span>{{
+            mode === 'crear'
+              ? 'NUEVO PRODUCTO'
+              : mode === 'editar'
+                ? 'EDITAR PRODUCTO'
+                : mode === 'ver'
+                  ? 'DETALLE DEL PRODUCTO'
+                  : 'ELIMINAR PRODUCTO'
+          }}</span>
+          <h2>{{ mode === 'crear' ? 'Crear producto' : selected()?.nombre }}</h2>
+        </div>
+        <button type="button" (click)="cerrar()"><i class="pi pi-times"></i></button>
+      </header>
+
+      @if (mode === 'crear' || mode === 'editar') {
+        <form [formGroup]="form" (ngSubmit)="guardar()">
+          <div class="form-grid">
+            <label class="wide"
+              >Nombre *<input formControlName="nombre" placeholder="Nombre comercial" />
+              @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+                <small>El nombre es obligatorio y debe tener máximo 150 caracteres.</small>
+              }</label
+            ><label>SKU / código<input formControlName="sku" placeholder="Ej. LIB-001" /></label
+            ><label
+              >Precio *<input formControlName="precio" type="number" min="0" step="0.01" />
+              @if (form.controls.precio.touched && form.controls.precio.invalid) {
+                <small>Ingresa un precio válido.</small>
+              }</label
+            ><label class="wide"
+              >Descripción<textarea
+                formControlName="descripcion"
+                rows="3"
+                placeholder="Descripción del producto"
+              ></textarea></label
+            ><label
+              >Categoría *<select formControlName="categoriaId">
+                <option value="">Selecciona una categoría</option>
+                @for (categoria of categorias(); track categoria.id) {
+                  <option [value]="categoria.id">{{ categoria.nombre }}</option>
+                }
+              </select>
+              @if (form.controls.categoriaId.touched && form.controls.categoriaId.invalid) {
+                <small>Selecciona una categoría.</small>
+              }</label
+            ><label
+              >Tipo de producto<select formControlName="tipoProducto">
+                <option value="GENERAL">General</option>
+                <option value="LIBRO">Libro</option>
+                <option value="ESCOLAR">Escolar</option>
+                <option value="PAPELERIA">Papelería</option>
+                <option value="OFICINA">Oficina</option>
+                <option value="ARTEFACTO">Artefacto</option>
+              </select></label
+            ><label
+              >Precio de compra<input
+                formControlName="precioCompra"
+                type="number"
+                min="0"
+                step="0.01" /></label
+            ><label>Stock mínimo<input formControlName="stockMinimo" type="number" min="0" /></label
+            ><label class="wide"
+              >URL de imagen<input formControlName="imagenUrl" placeholder="https://..."
+            /></label>
+          </div>
+
+          <div class="switch-row">
+            <label
+              ><input type="checkbox" formControlName="activo" /><span></span>
+              <div>
+                <strong>Producto activo</strong
+                ><small>Disponible para la operación administrativa</small>
+              </div></label
+            ><label
+              ><input type="checkbox" formControlName="visibleWeb" /><span></span>
+              <div>
+                <strong>Visible en web</strong><small>Puede mostrarse en el catálogo público</small>
+              </div></label
+            >
+          </div>
+
+          @if (modalError()) {
+            <div class="modal-error">
+              <i class="pi pi-exclamation-circle"></i>{{ modalError() }}
+            </div>
+          }
+
+          <footer>
+            <button type="button" (click)="cerrar()">Cancelar</button
+            ><button class="save" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar producto' }}
+            </button>
+          </footer>
+        </form>
+      }
+
+      @if (mode === 'ver' && selected(); as producto) {
+        <div class="product-detail">
+          <div class="detail-icon"><i class="pi pi-box"></i></div>
+          <div class="detail-grid">
+            <span>ID</span><strong>#{{ producto.id }}</strong
+            ><span>SKU</span><strong>{{ producto.sku || '—' }}</strong
+            ><span>Categoría</span
+            ><strong>{{ producto.categoria || categoriaNombre(producto.categoriaId) }}</strong
+            ><span>Precio</span
+            ><strong>{{ producto.precio | currency: 'PEN' : 'symbol' : '1.2-2' }}</strong
+            ><span>Estado</span
+            ><strong>{{ producto.activo === false ? 'INACTIVO' : 'ACTIVO' }}</strong
+            ><span>Web</span
+            ><strong>{{ producto.visibleWeb === false ? 'OCULTO' : 'VISIBLE' }}</strong>
+          </div>
+          <p>{{ producto.descripcion }}</p>
+        </div>
+      }
+
+      @if (mode === 'eliminar' && selected(); as producto) {
+        <div class="delete-confirm">
+          <i class="pi pi-trash"></i>
+          <h3>¿Eliminar “{{ producto.nombre }}”?</h3>
+          <p>
+            Esta acción llamará al endpoint DELETE. Si el backend solo permite desactivar, la
+            operación mostrará un error sin modificar la lista.
+          </p>
+        </div>
+        @if (modalError()) {
+          <div class="modal-error"><i class="pi pi-exclamation-circle"></i>{{ modalError() }}</div>
+        }
+        <footer class="delete-footer">
+          <button type="button" (click)="cerrar()">Cancelar</button
+          ><button class="delete" type="button" (click)="confirmarEliminar()" [disabled]="saving()">
+            {{ saving() ? 'Eliminando...' : 'Eliminar producto' }}
+          </button>
+        </footer>
+      }
+    </section>
+  </div>
+}

@@ -1,0 +1,399 @@
+:host {
+  display: block;
+  min-width: 0;
+  background:
+    linear-gradient(180deg, #fffdf7 0%, #f7f1e5 45%, #eef7f0 100%);
+  color: #14233a;
+}
+
+.admin-page {
+  max-width: 1440px;
+  min-height: 100vh;
+  margin: auto;
+  padding: clamp(1.1rem, 2.5vw, 2rem);
+}
+
+.operations-heading {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+  padding: clamp(1.4rem, 3vw, 2rem);
+  overflow: hidden;
+  border: 1px solid #e3d8c5;
+  border-radius: 1.15rem;
+  background:
+    linear-gradient(90deg, #fffdf8 0%, #fff9e6e8 48%, #ffffff55 100%),
+    url('/assets/img/fondo.png') right center / min(44vw, 620px) auto no-repeat,
+    radial-gradient(circle at 18% 20%, #23c8b426, transparent 34%),
+    #fff8ec;
+  box-shadow: 0 22px 55px #26394f10;
+}
+
+.operations-heading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#17375308 1px, transparent 1px),
+    linear-gradient(90deg, #17375308 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(90deg, #000 0%, #000 64%, transparent 100%);
+}
+
+.operations-heading > div,
+.operations-heading > button {
+  position: relative;
+  z-index: 1;
+}
+
+.operations-heading span,
+.status-panel header span,
+.table-panel header span {
+  color: #a87918;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.operations-heading h1 {
+  margin: 0.35rem 0;
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+
+.operations-heading p {
+  max-width: 680px;
+  margin: 0;
+  color: #617286;
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.operations-heading button,
+.status-panel header button,
+.table-panel header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border: 1px solid #d9e6dc;
+  border-radius: 0.72rem;
+  background: #ffffffd9;
+  color: #16314f;
+  font-size: 0.62rem;
+  font-weight: 900;
+  box-shadow: 0 12px 28px #18324b0d;
+}
+
+.operations-heading button:disabled,
+.status-panel header button:disabled,
+.table-panel header button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  font-size: 0.66rem;
+  line-height: 1.5;
+}
+
+.notice.error-message {
+  border: 1px solid #efcbd1;
+  background: #fff1f3;
+  color: #a9374c;
+}
+
+.notice.success-message {
+  border: 1px solid #b9e8cc;
+  background: #effcf5;
+  color: #28794f;
+}
+
+.operations-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.status-panel,
+.table-panel,
+.panel-skeleton {
+  border: 1px solid #e3d9c9;
+  border-radius: 1rem;
+  background: #fffefb;
+  box-shadow: 0 16px 38px #26394f0b;
+}
+
+.status-panel,
+.table-panel {
+  padding: 1.15rem;
+}
+
+.status-panel > header,
+.table-panel > header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #eee4d5;
+}
+
+.status-panel header > div,
+.table-panel header > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.status-panel h2,
+.table-panel h2 {
+  margin: 0.25rem 0 0;
+  color: #152b47;
+  font-size: 1.08rem;
+  letter-spacing: -0.03em;
+}
+
+.table-panel header button {
+  border: 0;
+  background: linear-gradient(135deg, #22d6bd, #16a7c8);
+  color: #08253a;
+  box-shadow: 0 14px 30px #0ca7b62a;
+}
+
+.status-body {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 1rem 0;
+  padding: 0.9rem;
+  border: 1px solid #d9eadf;
+  border-radius: 0.9rem;
+  background: #f3fbf6;
+}
+
+.status-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #e8fbf4, #d8f5ee);
+  color: #129d90;
+  box-shadow: inset 0 0 0 1px #bfe9df;
+}
+
+.status-body > div:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.status-body small {
+  color: #9a8a6f;
+  font-size: 0.52rem;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.status-body strong {
+  margin: 0.15rem 0;
+  color: #152b47;
+  font-size: 0.82rem;
+}
+
+.status-body span {
+  color: #6f7f8e;
+  font-size: 0.62rem;
+}
+
+pre {
+  max-height: 340px;
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  border-radius: 0.85rem;
+  background: #0f263d;
+  color: #dcefed;
+  font-size: 0.62rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.responsive-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+th,
+td {
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid #eee4d5;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: #9a8a6f;
+  font-size: 0.52rem;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+td {
+  color: #1b304b;
+  font-size: 0.64rem;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  max-width: 180px;
+  padding: 0.33rem 0.55rem;
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 0.5rem;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.state.warning {
+  background: #fff0cf;
+  color: #966510;
+}
+
+.state.info {
+  background: #e8fbf4;
+  color: #12796f;
+}
+
+.empty-panel {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 3rem 1rem;
+  color: #7e8c99;
+  text-align: center;
+}
+
+.empty-panel i {
+  color: #2f9c67;
+  font-size: 1.6rem;
+}
+
+.empty-panel strong {
+  margin: 0.65rem 0 0.2rem;
+  color: #152b47;
+  font-size: 0.8rem;
+}
+
+.empty-panel span {
+  max-width: 420px;
+  font-size: 0.62rem;
+  line-height: 1.55;
+}
+
+.panel-skeleton {
+  min-height: 210px;
+  padding: 1.2rem;
+}
+
+.panel-skeleton span,
+.panel-skeleton b,
+.panel-skeleton small {
+  display: block;
+  height: 12px;
+  margin-bottom: 0.9rem;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eee7dc 25%, #fffaf2 50%, #eee7dc 75%);
+  background-size: 200% 100%;
+  animation: pulse 1.3s infinite;
+}
+
+.panel-skeleton b {
+  width: 35%;
+  height: 36px;
+}
+
+.panel-skeleton small {
+  width: 70%;
+}
+
+@keyframes pulse {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .operations-heading,
+  .status-panel > header,
+  .table-panel > header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .operations-heading {
+    background:
+      linear-gradient(90deg, #fffdf8 0%, #fff9e8ed 100%),
+      url('/assets/img/fondo.png') right bottom / 430px auto no-repeat;
+  }
+
+  .operations-heading button,
+  .status-panel header button,
+  .table-panel header button {
+    width: 100%;
+  }
+
+  .status-body {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-page {
+    padding: 1rem 1rem 4rem;
+  }
+
+  .operations-heading h1 {
+    font-size: clamp(2.3rem, 13vw, 3.2rem);
+  }
+
+  .status-panel,
+  .table-panel {
+    padding: 1rem;
+  }
+
+  pre {
+    font-size: 0.56rem;
+  }
+}

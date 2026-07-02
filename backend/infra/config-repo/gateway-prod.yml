@@ -1,0 +1,129 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service-route
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**
+
+        - id: catalogo-service-route
+          uri: lb://catalogo-service
+          predicates:
+            - Path=/api/productos/**,/api/categorias/**
+
+        - id: clientes-auth-service-route
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/clientes/**
+
+        - id: inventario-service-route
+          uri: lb://inventario-service
+          predicates:
+            - Path=/api/inventario/**
+
+        - id: inventario-reportes-route
+          uri: lb://inventario-service
+          predicates:
+            - Path=/api/reportes/inventario/**
+
+        - id: venta-service-route
+          uri: lb://venta-service
+          predicates:
+            - Path=/api/ventas/**,/api/pagos/**,/api/comprobantes/**,/api/reportes/ventas/**,/api/reportes/pagos/**,/api/reportes/comprobantes/**
+
+        - id: tienda-service-route
+          uri: lb://tienda-service
+          predicates:
+            - Path=/api/tiendas/**
+
+        - id: auditoria-service-route
+          uri: lb://auditoria-service
+          predicates:
+            - Path=/api/auditoria/**
+
+        - id: delivery-service-route
+          uri: lb://delivery-service
+          predicates:
+            - Path=/api/delivery/**
+
+        - id: libwill-swagger-route
+          uri: lb://catalogo-service
+          predicates:
+            - Path=/catalogo-service/swagger-ui/**,/catalogo-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+        - id: tienda-service-swagger-route
+          uri: lb://tienda-service
+          predicates:
+            - Path=/tienda-service/swagger-ui/**,/tienda-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+        - id: auditoria-service-swagger-route
+          uri: lb://auditoria-service
+          predicates:
+            - Path=/auditoria-service/swagger-ui/**,/auditoria-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+        - id: auth-service-swagger-route
+          uri: lb://auth-service
+          predicates:
+            - Path=/auth-service/swagger-ui/**,/auth-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+        - id: inventario-service-swagger-route
+          uri: lb://inventario-service
+          predicates:
+            - Path=/inventario-service/swagger-ui/**,/inventario-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+        - id: venta-service-swagger-route
+          uri: lb://venta-service
+          predicates:
+            - Path=/venta-service/swagger-ui/**,/venta-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+        - id: delivery-service-swagger-route
+          uri: lb://delivery-service
+          predicates:
+            - Path=/delivery-service/swagger-ui/**,/delivery-service/v3/api-docs/**
+          filters:
+            - StripPrefix=1
+
+server:
+  port: 7091
+
+eureka:
+  client:
+    registry-fetch-interval-seconds: 10
+    service-url:
+      defaultZone: http://registry-server:7081/eureka
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: ${JWT_ISSUER:auth-service}
+
+libwill:
+  security:
+    public-catalog-routes: false
+    public-client-routes: false
+    public-inventory-routes: false
+    public-sale-routes: false
+    swagger-public: false
+    actuator-prometheus-public: false

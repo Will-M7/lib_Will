@@ -1,0 +1,3 @@
+import { Component, inject } from '@angular/core'; import { ActivatedRoute } from '@angular/router';
+@Component({ selector:'app-placeholder-page', standalone:true, template:`<section class="module-page"><span class="eyebrow">Módulo LibWill</span><h1>{{title}}</h1><p>{{description}}</p><div class="status-card"><i class="pi pi-sparkles"></i><div><strong>Base preparada</strong><span>Pendiente de implementar en la siguiente fase.</span></div></div></section>` })
+export class PlaceholderPage { private data=inject(ActivatedRoute).snapshot.data; title=this.data['title']??'Próximamente'; description=this.data['description']??'Este espacio está listo para crecer.'; }

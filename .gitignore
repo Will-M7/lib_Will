@@ -1,0 +1,46 @@
+# Java / Spring
+target/
+*.class
+*.log
+logs/
+.runtime-logs/
+_runtime-logs/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/cache/
+.angular/
+.npm-cache/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Security
+.env
+*.pem
+*.key
+*.p12
+*.jks
+application-prod.yml
+application-prod.properties
+
+# Runtime/generated files
+storage/
+tmp/
+temp/
+*.bak
+*.old
+*.tmp
+*.swp
+
+# Nested repositories copied as source
+backend/.git/
+frontend/.git/
+docs/.git/

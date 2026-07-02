@@ -1,0 +1,40 @@
+<section class="delivery-page">
+  <header class="delivery-head">
+    <div>
+      <span>SOLICITUDES</span>
+      <h1>Solicitudes disponibles</h1>
+      <p>Acepta una entrega disponible y comienza el seguimiento desde tu panel.</p>
+    </div>
+    <button type="button" class="ghost-action" (click)="cargar()"><i class="pi pi-refresh"></i> Actualizar</button>
+  </header>
+
+  @if (loading()) {
+    <div class="status-card loading"><i class="pi pi-spin pi-spinner"></i> Cargando solicitudes...</div>
+  }
+  @if (error()) {
+    <div class="status-card error-message"><i class="pi pi-exclamation-circle"></i>{{ error() }}</div>
+  }
+  @if (mensaje()) {
+    <div class="status-card success-message"><i class="pi pi-check-circle"></i>{{ mensaje() }}</div>
+  }
+
+  <section class="delivery-card requests-card">
+    @if (solicitudes().length) {
+      <div class="request-list">
+        @for (item of solicitudes(); track item.id) {
+          <article class="request-card">
+            <div>
+              <span class="state-chip">{{ item.estado }}</span>
+              <h2>Solicitud #{{ item.id }}</h2>
+              <p>{{ item.direccionEntrega }}</p>
+              <small>Venta {{ item.ventaId }}</small>
+            </div>
+            <button type="button" (click)="aceptar(item.id)">Aceptar</button>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state compact"><span><i class="pi pi-inbox"></i></span><h2>No hay solicitudes disponibles</h2><p>Actualiza la lista para revisar nuevos pedidos.</p></div>
+    }
+  </section>
+</section>

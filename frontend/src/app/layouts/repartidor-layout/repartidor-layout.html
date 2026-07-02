@@ -1,0 +1,13 @@
+<div class="client-shell">
+  <header class="client-header">
+    <a routerLink="/repartidor" class="client-brand"><span>LW</span><div>LibWill<small>REPARTIDOR</small></div></a>
+    <nav>
+      <a routerLink="/repartidor/perfil" routerLinkActive="active">Perfil</a>
+      <a routerLink="/repartidor/solicitudes" routerLinkActive="active">Solicitudes</a>
+      <a routerLink="/repartidor/entrega-activa" routerLinkActive="active">Entrega activa</a>
+      <a routerLink="/repartidor/mis-entregas" routerLinkActive="active">Mis entregas</a>
+    </nav>
+    <div class="client-user"><strong>{{ displayName }}</strong><button type="button" (click)="logout()">Cerrar sesion</button></div>
+  </header>
+  <main><router-outlet /></main>
+</div>

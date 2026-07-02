@@ -1,0 +1,235 @@
+<section class="admin-page payments-page">
+  <header class="admin-page-heading">
+    <div>
+      <span>GESTIÓN DE PAGOS DEV</span>
+      <h1>Pagos en revisión</h1>
+      <p>Valida los vouchers enviados por clientes antes de emitir sus comprobantes.</p>
+    </div>
+    <button type="button" (click)="cargar()"><i class="pi pi-refresh"></i> Actualizar</button>
+  </header>
+
+  @if (success()) {
+    <div class="action-toast"><i class="pi pi-check-circle"></i>{{ success() }}</div>
+  }
+
+  <div class="payment-controls">
+    <div class="filter-tabs">
+      @for (item of filtros; track item.value) {
+        <button
+          type="button"
+          [class.active]="filtro() === item.value"
+          (click)="filtro.set(item.value)"
+        >
+          {{ item.label }} <span>{{ contar(item.value) }}</span>
+        </button>
+      }
+    </div>
+    <label class="admin-search">
+      <i class="pi pi-search"></i>
+      <input
+        type="search"
+        placeholder="Buscar venta, cliente u operación..."
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+    </label>
+  </div>
+
+  @if (loading()) {
+    <div class="payment-list">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="payment-skeleton"><span></span><span></span><span></span></div>
+      }
+    </div>
+  } @else if (error() && !modalMode()) {
+    <div class="admin-state error">
+      <span><i class="pi pi-wifi"></i></span>
+      <h2>Pagos temporalmente fuera de línea</h2>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargar()"><i class="pi pi-refresh"></i> Reintentar</button>
+    </div>
+  } @else if (!filtrados().length) {
+    <div class="admin-state">
+      <span><i class="pi pi-wallet"></i></span>
+      <h2>No hay pagos en este estado</h2>
+      <p>Los nuevos vouchers aparecerán aquí cuando sean registrados.</p>
+    </div>
+  } @else {
+    <div class="payment-list">
+      @for (pago of filtrados(); track pago.id || $index) {
+        <article class="admin-payment-card">
+          <div class="payment-heading">
+            <span class="payment-symbol"><i class="pi pi-wallet"></i></span>
+            <div>
+              <small>PAGO #{{ pago.id || '—' }} · VENTA #{{ pago.ventaId || '—' }}</small>
+              <h2>{{ pago.clienteNombre || 'Cliente no informado' }}</h2>
+            </div>
+            <span [class]="'payment-badge ' + claseEstado(pago.estado)">
+              {{ pago.estado.replace('_', ' ') }}
+            </span>
+          </div>
+
+          <div class="payment-data">
+            <div>
+              <small>MONTO</small>
+              <strong>
+                {{
+                  pago.monto !== undefined
+                    ? (pago.monto | currency: 'PEN' : 'symbol' : '1.2-2')
+                    : 'Por consultar'
+                }}
+              </strong>
+            </div>
+            <div>
+              <small>MÉTODO</small><strong>{{ pago.metodoPago || 'VOUCHER' }}</strong>
+            </div>
+            <div>
+              <small>OPERACIÓN</small><strong>{{ pago.numeroOperacion || 'No informada' }}</strong>
+            </div>
+            <div>
+              <small>FECHA</small>
+              <strong>
+                {{
+                  pago.fechaRegistro
+                    ? (pago.fechaRegistro | date: 'dd/MM/yyyy HH:mm')
+                    : 'Por consultar'
+                }}
+              </strong>
+            </div>
+          </div>
+
+          @if (pago.observacion) {
+            <p class="payment-observation"><i class="pi pi-comment"></i>{{ pago.observacion }}</p>
+          }
+          @if (pago.motivoRechazo) {
+            <p class="rejection-reason">
+              <i class="pi pi-exclamation-circle"></i><b>Motivo:</b> {{ pago.motivoRechazo }}
+            </p>
+          }
+
+          <div class="payment-actions">
+            <button type="button" (click)="abrir(pago, 'detalle')">
+              <i class="pi pi-eye"></i> Ver detalle
+            </button>
+            @if (pago.voucherUrl) {
+              <a [href]="pago.voucherUrl" target="_blank" rel="noopener">
+                <i class="pi pi-image"></i> Ver voucher
+              </a>
+            }
+            @if (pago.estado === 'EN_REVISION' || pago.estado === 'PENDIENTE') {
+              <button class="approve" type="button" (click)="abrir(pago, 'aprobar')">
+                <i class="pi pi-check"></i> Aprobar
+              </button>
+              <button class="reject" type="button" (click)="abrir(pago, 'rechazar')">
+                <i class="pi pi-times"></i> Rechazar
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
+
+@if (modalMode() && selected(); as pago) {
+  <div class="admin-modal-backdrop" (click)="cerrar()">
+    <section class="admin-modal" (click)="$event.stopPropagation()">
+      <header>
+        <div>
+          <span>{{
+            modalMode() === 'detalle'
+              ? 'DETALLE DEL PAGO'
+              : modalMode() === 'aprobar'
+                ? 'CONFIRMAR APROBACIÓN'
+                : 'RECHAZAR PAGO'
+          }}</span>
+          <h2>Pago #{{ pago.id || '—' }}</h2>
+        </div>
+        <button type="button" (click)="cerrar()"><i class="pi pi-times"></i></button>
+      </header>
+
+      @if (modalMode() === 'detalle') {
+        <div class="modal-details">
+          <div>
+            <span>Venta</span><strong>#{{ pago.ventaId || '—' }}</strong>
+          </div>
+          <div>
+            <span>Cliente</span><strong>{{ pago.clienteNombre || 'No informado' }}</strong>
+          </div>
+          <div>
+            <span>Monto</span>
+            <strong>
+              {{
+                pago.monto !== undefined ? (pago.monto | currency: 'PEN' : 'symbol' : '1.2-2') : '—'
+              }}
+            </strong>
+          </div>
+          <div>
+            <span>Operación</span><strong>{{ pago.numeroOperacion || 'No informada' }}</strong>
+          </div>
+          <div>
+            <span>Estado</span><strong>{{ pago.estado.replace('_', ' ') }}</strong>
+          </div>
+          <div>
+            <span>Comprobante</span><strong>{{ pago.comprobanteId || 'Pendiente' }}</strong>
+          </div>
+        </div>
+        @if (pago.voucherUrl) {
+          <a class="modal-voucher" [href]="pago.voucherUrl" target="_blank" rel="noopener">
+            <i class="pi pi-external-link"></i> Abrir voucher
+          </a>
+        }
+      }
+
+      @if (modalMode() === 'aprobar') {
+        <div class="modal-confirm approve">
+          <i class="pi pi-check-circle"></i>
+          <h3>¿Aprobar este pago?</h3>
+          <p>La operación quedará validada y podrá continuar con la emisión del comprobante.</p>
+        </div>
+      }
+
+      @if (modalMode() === 'rechazar') {
+        <div class="modal-confirm reject">
+          <i class="pi pi-times-circle"></i>
+          <h3>Indica el motivo del rechazo</h3>
+          <p>El cliente podrá consultar este mensaje desde el estado de su pago.</p>
+          <textarea
+            rows="4"
+            placeholder="Ej. El voucher no es legible..."
+            [value]="motivo()"
+            (input)="motivo.set($any($event.target).value)"
+          ></textarea>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="modal-error"><i class="pi pi-exclamation-circle"></i>{{ error() }}</div>
+      }
+
+      <footer>
+        <button type="button" (click)="cerrar()">Cancelar</button>
+        @if (modalMode() === 'aprobar') {
+          <button
+            class="confirm-approve"
+            type="button"
+            (click)="confirmarAprobacion()"
+            [disabled]="actionLoading()"
+          >
+            {{ actionLoading() ? 'Procesando...' : 'Sí, aprobar' }}
+          </button>
+        }
+        @if (modalMode() === 'rechazar') {
+          <button
+            class="confirm-reject"
+            type="button"
+            (click)="confirmarRechazo()"
+            [disabled]="actionLoading()"
+          >
+            {{ actionLoading() ? 'Procesando...' : 'Rechazar pago' }}
+          </button>
+        }
+      </footer>
+    </section>
+  </div>
+}

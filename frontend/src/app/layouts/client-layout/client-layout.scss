@@ -1,0 +1,191 @@
+.client-shell {
+  min-height: 100vh;
+  background: #f8f7fc;
+}
+.client-header {
+  position: sticky;
+  z-index: 50;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: 76px;
+  padding: 0 max(1.4rem, calc((100vw - 1200px) / 2));
+  border-bottom: 1px solid #e8e5ef;
+  background: #ffffffed;
+  backdrop-filter: blur(16px);
+}
+.client-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.05rem;
+  font-weight: 850;
+}
+.client-brand > span {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(135deg, #7857e7, #5534c9);
+  color: #fff;
+  font-size: 0.6rem;
+}
+.client-brand > div {
+  display: flex;
+  flex-direction: column;
+}
+.client-brand small {
+  color: #8b8998;
+  font-size: 0.44rem;
+  letter-spacing: 0.14em;
+}
+.client-header nav {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+.client-header nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  color: #6f6c7d;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.client-header nav a:hover,
+.client-header nav a.active {
+  background: #eeeafd;
+  color: #6244d1;
+}
+.client-header nav a > span {
+  display: grid;
+  place-items: center;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: #6949d5;
+  color: #fff;
+  font-size: 0.48rem;
+}
+.client-user {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-left: 1rem;
+  border-left: 1px solid #e7e3ec;
+}
+.client-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.65rem;
+  background: #e9e3ff;
+  color: #6244d0;
+  font-size: 0.7rem;
+  font-weight: 850;
+}
+.client-user > div {
+  display: flex;
+  flex-direction: column;
+  max-width: 130px;
+}
+.client-user small {
+  color: #9592a1;
+  font-size: 0.44rem;
+  letter-spacing: 0.1em;
+}
+.client-user strong {
+  overflow: hidden;
+  font-size: 0.62rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.client-user button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: #f4f2f7;
+  color: #817e8e;
+}
+.client-menu-toggle {
+  display: none;
+}
+@media (max-width: 900px) {
+  .client-user > div {
+    display: none;
+  }
+  .client-header {
+    gap: 1rem;
+  }
+  .client-header nav a {
+    font-size: 0;
+  }
+  .client-header nav a i {
+    font-size: 0.9rem;
+  }
+  .client-header nav a > span {
+    font-size: 0.48rem;
+  }
+}
+@media (max-width: 620px) {
+  .client-header {
+    height: 68px;
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+  .client-menu-toggle {
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid #e3dfea;
+    border-radius: 0.65rem;
+    background: #fff;
+  }
+  .client-header nav {
+    position: absolute;
+    right: 1rem;
+    top: 61px;
+    display: none;
+    align-items: stretch;
+    flex-direction: column;
+    width: 250px;
+    padding: 0.8rem;
+    border: 1px solid #e5e1eb;
+    border-radius: 0.9rem;
+    background: #fff;
+    box-shadow: 0 20px 45px #17142e25;
+  }
+  .client-header nav.open {
+    display: flex;
+  }
+  .client-header nav a {
+    font-size: 0.7rem;
+    min-height: 44px;
+  }
+  .client-header nav a i {
+    font-size: 0.85rem;
+  }
+  .client-user {
+    padding-left: 0;
+    border: 0;
+  }
+  .client-user .client-avatar {
+    display: none;
+  }
+  .client-user button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}

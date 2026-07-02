@@ -1,0 +1,79 @@
+<section class="receipts-heading">
+  <div>
+    <span>DOCUMENTOS LIBWILL</span>
+    <h1>Mis comprobantes.</h1>
+    <p>Manten organizados los tickets, boletas y facturas internas asociados a tus compras.</p>
+  </div>
+  <i class="pi pi-file"></i>
+</section>
+
+<section class="receipts-shell">
+  @if(loading()){
+    <div class="receipt-grid">
+      @for(item of [1,2,3];track item){
+        <div class="receipt-skeleton"><span></span><span></span><span></span></div>
+      }
+    </div>
+  } @else if(error()){
+    <div class="receipt-state error">
+      <span><i class="pi pi-wifi"></i></span>
+      <h2>Comprobantes temporalmente fuera de linea</h2>
+      <p>{{error()}}</p>
+      <button type="button" (click)="cargar()"><i class="pi pi-refresh"></i> Reintentar</button>
+      <a routerLink="/cliente/compras">Volver a mis compras</a>
+    </div>
+  } @else if(!comprobantes().length){
+    <div class="receipts-empty">
+      <div class="receipt-visual">
+        <span>LIBWILL</span>
+        <i class="pi pi-receipt"></i>
+        <div>
+          <small>COMPROBANTE INTERNO</small>
+          <b>Disponible tras aprobacion</b>
+        </div>
+      </div>
+      <div class="receipts-copy">
+        <span>ESPACIO PREPARADO</span>
+        <h2>Tus comprobantes apareceran aqui cuando tus pagos sean aprobados.</h2>
+        <p>Cuando un voucher sea validado, podras consultar desde este espacio el comprobante interno generado para {{user?.email || user?.username || 'tu cuenta'}}.</p>
+        <ul>
+          <li><i class="pi pi-check"></i> Tickets, boletas y facturas</li>
+          <li><i class="pi pi-check"></i> Asociacion con cada venta</li>
+          <li><i class="pi pi-check"></i> Consulta centralizada</li>
+        </ul>
+        <div>
+          <a routerLink="/cliente/compras">Ver mis compras <i class="pi pi-arrow-right"></i></a>
+          <a routerLink="/catalogo">Ir al catalogo</a>
+        </div>
+      </div>
+    </div>
+  } @else {
+    @if(ventaSeleccionada){
+      <div class="receipt-filter"><i class="pi pi-filter"></i> Mostrando comprobantes disponibles. Venta seleccionada: <strong>#{{ventaSeleccionada}}</strong></div>
+    }
+    <div class="receipt-grid">
+      @for(comprobante of comprobantes();track comprobante.id){
+        <article class="receipt-card" [class.selected]="ventaSeleccionada === comprobante.ventaId?.toString()">
+          <header>
+            <span><i class="pi pi-file"></i></span>
+            <div>
+              <small>{{comprobante.tipo || 'COMPROBANTE'}}</small>
+              <h2>{{comprobante.numero || ('Documento #'+comprobante.id)}}</h2>
+            </div>
+            <b>{{comprobante.estado || 'EMITIDO'}}</b>
+          </header>
+          <div class="receipt-data">
+            <div><small>VENTA</small><strong>#{{comprobante.ventaId || '—'}}</strong></div>
+            <div><small>FECHA</small><strong>{{comprobante.fecha ? (comprobante.fecha | date:'dd/MM/yyyy') : 'Por consultar'}}</strong></div>
+            <div><small>TOTAL</small><strong>{{comprobante.total !== undefined ? (comprobante.total | currency:'PEN':'symbol':'1.2-2') : '—'}}</strong></div>
+          </div>
+          @if(comprobante.url){
+            <a [href]="comprobante.url" target="_blank" rel="noopener">Ver / descargar <i class="pi pi-download"></i></a>
+          }@else{
+            <span class="no-download"><i class="pi pi-check-circle"></i> Comprobante registrado</span>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

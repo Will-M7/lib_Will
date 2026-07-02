@@ -1,0 +1,24 @@
+name: libwill-venta-dev
+
+services:
+  mysql-venta-dev:
+    image: mysql:8.4
+    container_name: mysql-venta-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_venta
+      MYSQL_USER: libwill
+      MYSQL_PASSWORD: libwill
+    ports:
+      - "3314:3306"
+    volumes:
+      - mysql_venta_dev_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_venta_dev_data:

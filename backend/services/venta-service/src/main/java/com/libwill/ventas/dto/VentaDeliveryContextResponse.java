@@ -1,0 +1,1 @@
+package com.libwill.ventas.dto; import java.math.BigDecimal; public record VentaDeliveryContextResponse(Long ventaId,Long clienteId,Long tiendaId,String canalVenta,String estadoVenta,String estadoPago,Boolean tieneVoucherSubido,Boolean pagoEnRevision,String tipoCliente,String codigoSeguimiento,BigDecimal total) {}

@@ -1,0 +1,3 @@
+import { HttpInterceptorFn } from '@angular/common/http'; import { inject } from '@angular/core';
+import { AuthService } from '../auth/auth.service'; import { environment } from '../../../environments/environment';
+export const jwtInterceptor: HttpInterceptorFn = (request, next) => { const token = inject(AuthService).getToken(); const internal = request.url.startsWith(environment.apiUrl) || request.url.startsWith('/api/'); const url = request.url.startsWith('/api/') ? `${environment.apiUrl}${request.url}` : request.url; return next(request.clone({ url, setHeaders: token && internal ? { Authorization: `Bearer ${token}` } : {} })); };

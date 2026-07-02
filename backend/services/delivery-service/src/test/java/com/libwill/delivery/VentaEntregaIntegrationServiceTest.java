@@ -1,0 +1,3 @@
+package com.libwill.delivery;
+import static org.assertj.core.api.Assertions.*; import static org.mockito.Mockito.*; import com.libwill.delivery.client.VentaContextClient; import com.libwill.delivery.service.VentaEntregaIntegrationService; import org.junit.jupiter.api.Test;
+class VentaEntregaIntegrationServiceTest {@Test void falloDeVentaNoRevierteDelivery(){var client=mock(VentaContextClient.class);doThrow(new RuntimeException("caido")).when(client).marcarEntregada(10L);var service=new VentaEntregaIntegrationService(client);assertThatCode(()->service.marcarEntregada(10L)).doesNotThrowAnyException();}}

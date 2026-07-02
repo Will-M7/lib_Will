@@ -1,0 +1,120 @@
+<section class="delivery-track-page">
+  <header class="delivery-heading">
+    <div>
+      <span>DELIVERY LIBWILL</span>
+      <h1>Seguimiento delivery.</h1>
+      <p>Consulta el estado de una entrega o solicita delivery para una venta online registrada.</p>
+    </div>
+    <form class="tracking-search" (ngSubmit)="buscar()">
+      <label>Venta ID <input name="ventaId" [(ngModel)]="ventaId" placeholder="Ej. 101" /></label>
+      <button type="submit" [disabled]="loading()"><i class="pi pi-search"></i> Buscar</button>
+    </form>
+  </header>
+
+  <section class="delivery-shell">
+    @if (loading()) {
+      <div class="status-card loading"><i class="pi pi-spin pi-spinner"></i> Consultando...</div>
+    }
+    @if (error()) {
+      <div class="status-card error-message"><i class="pi pi-exclamation-circle"></i>{{ error() }}</div>
+    }
+    @if (mensaje()) {
+      <div class="status-card success-message"><i class="pi pi-check-circle"></i>{{ mensaje() }}</div>
+    }
+
+    <div class="delivery-grid">
+      <section class="delivery-card tracking-card">
+        <header>
+          <span><i class="pi pi-map-marker"></i></span>
+          <div>
+            <small>SEGUIMIENTO</small>
+            <h2>Estado de entrega</h2>
+          </div>
+        </header>
+
+        @if (seguimiento()) {
+          <div class="tracking-summary">
+            <span class="state-pill">{{ seguimiento()?.estado }}</span>
+            <h3>Venta #{{ seguimiento()?.ventaId }}</h3>
+            <p>{{ seguimiento()?.direccionEntrega }}</p>
+          </div>
+          <div class="info-grid">
+            <article><span>Venta</span><strong>{{ seguimiento()?.ventaId }}</strong></article>
+            <article><span>Solicitud</span><strong>{{ seguimiento()?.solicitudId }}</strong></article>
+            <article><span>Estado</span><strong>{{ seguimiento()?.estado }}</strong></article>
+            <article><span>Direccion</span><strong>{{ seguimiento()?.direccionEntrega }}</strong></article>
+            <article><span>Repartidor</span><strong>{{ seguimiento()?.repartidorNombre || 'Por asignar' }}</strong></article>
+            <article><span>Telefono</span><strong>{{ seguimiento()?.repartidorTelefono || '-' }}</strong></article>
+            <article><span>Vehiculo</span><strong>{{ seguimiento()?.tipoVehiculo || '-' }} {{ seguimiento()?.placa || '' }}</strong></article>
+            <article><span>Ubicacion</span><strong>{{ seguimiento()?.latitud }}, {{ seguimiento()?.longitud }}</strong></article>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <span><i class="pi pi-truck"></i></span>
+            <h2>Busca una venta para ver su delivery</h2>
+            <p>Ingresa el ID de venta y consulta si ya tiene una solicitud o repartidor asignado.</p>
+          </div>
+        }
+      </section>
+
+      <aside class="delivery-card request-card">
+        <header>
+          <span><i class="pi pi-send"></i></span>
+          <div>
+            <small>SOLICITAR DELIVERY</small>
+            <h2>Datos de entrega</h2>
+          </div>
+        </header>
+
+        <form (ngSubmit)="solicitar()">
+          <label>Nombre receptor <input name="nombreReceptor" [(ngModel)]="nombreReceptor" placeholder="Nombre completo" /></label>
+          <label>Telefono receptor <input name="telefonoReceptor" [(ngModel)]="telefonoReceptor" placeholder="999 999 999" /></label>
+          <label>Direccion entrega <input name="direccionEntrega" [(ngModel)]="direccionEntrega" placeholder="Av., calle, numero" /></label>
+          <label>Referencia <input name="referenciaEntrega" [(ngModel)]="referenciaEntrega" placeholder="Referencia opcional" /></label>
+          <div class="coords">
+            <label>Latitud <input name="latitudEntrega" [(ngModel)]="latitudEntrega" /></label>
+            <label>Longitud <input name="longitudEntrega" [(ngModel)]="longitudEntrega" /></label>
+          </div>
+          <label>Monto ofrecido <input name="montoOfrecido" [(ngModel)]="montoOfrecido" placeholder="0.00" /></label>
+
+          <div class="delivery-actions">
+            <button type="button" class="secondary" (click)="cotizar()" [disabled]="loading()">Cotizar</button>
+            <button type="submit" [disabled]="enviando()">
+              @if (enviando()) {
+                <i class="pi pi-spin pi-spinner"></i> Enviando...
+              } @else {
+                Solicitar delivery
+              }
+            </button>
+          </div>
+        </form>
+      </aside>
+    </div>
+
+    <div class="result-grid">
+      @if (cotizacion()) {
+        <article class="result-card">
+          <span>COTIZACION</span>
+          <h2>Precio sugerido</h2>
+          <div class="info-grid compact">
+            <article><span>Tienda</span><strong>{{ cotizacion()?.tiendaId }}</strong></article>
+            <article><span>Distancia</span><strong>{{ cotizacion()?.distanciaKm }} km</strong></article>
+            <article><span>Precio sugerido</span><strong>{{ cotizacion()?.precioSugerido }}</strong></article>
+          </div>
+        </article>
+      }
+
+      @if (solicitud()) {
+        <article class="result-card">
+          <span>SOLICITUD CREADA</span>
+          <h2>Delivery registrado</h2>
+          <div class="info-grid compact">
+            <article><span>Solicitud</span><strong>{{ solicitud()?.id }}</strong></article>
+            <article><span>Estado</span><strong>{{ solicitud()?.estado }}</strong></article>
+            <article><span>Codigo</span><strong>{{ solicitud()?.codigoSeguimiento }}</strong></article>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+</section>
